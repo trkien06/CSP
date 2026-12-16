@@ -30,6 +30,11 @@
   td.so { text-align: center; }
   .ghi-chu { font-size: 13px; color: #555; line-height: 1.6; }
   #trang-thai { font-size: 14px; color: #b06000; margin-left: 12px; }
+  .nen-mo { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,.45); z-index: 10; }
+  .hop-thoai { background: #fff; max-width: 760px; margin: 40px auto; padding: 18px 24px 22px; max-height: 82vh; overflow-y: auto; border: 1px solid #999; }
+  .hop-thoai h2 { margin-top: 4px; }
+  .hop-thoai h3 { font-size: 15px; margin: 16px 0 6px; }
+  .dong-dau { float: right; }
 </style>
 </head>
 <body>
@@ -41,18 +46,19 @@
     <label for="bo">Bộ dữ liệu:</label>
     <select id="bo">
       <option value="vd">Ví dụ minh họa (6 buổi)</option>
-      <option value="bo1" selected>Bộ 1 - Chuẩn (24 buổi)</option>
-      <option value="bo2">Bộ 2 - Mở rộng (48 buổi)</option>
+      <option value="bo1" selected>Bộ dữ liệu 1 (24 buổi)</option>
+      <option value="bo2">Bộ dữ liệu 2 (48 buổi)</option>
     </select>
     <label for="tt">Thuật toán:</label>
     <select id="tt">
       <option value="thuan">Backtracking thuần</option>
-      <option value="mrvfc" selected>Backtracking + MRV + Forward Checking</option>
+      <option value="mrvfc" selected>MRV + Forward Checking</option>
       <option value="minconf">Min-Conflicts</option>
-      <option value="cpsat">OR-Tools CP-SAT (tối ưu)</option>
+      <option value="cpsat">CP-SAT</option>
     </select>
     <button id="chay">Chạy</button>
     <button id="sosanh" class="phu-btn">So sánh cả 4 thuật toán</button>
+    <button id="xem-du-lieu" class="phu-btn">Xem dữ liệu đầu vào</button>
     <span id="trang-thai"></span>
   </div>
 
@@ -68,7 +74,7 @@
   <div id="kiem-tra"><p class="ghi-chu">Chạy thuật toán để kiểm tra.</p></div>
 
   <h2>Bảng so sánh 4 thuật toán</h2>
-  <div id="bang-so-sanh"><p class="ghi-chu">Bấm "So sánh cả 4 thuật toán" để chạy và điền bảng. Lưu ý: Backtracking thuần trên Bộ 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p></div>
+  <div id="bang-so-sanh"><p class="ghi-chu">Bấm "So sánh cả 4 thuật toán" để chạy và điền bảng. Lưu ý: Backtracking thuần trên Bộ dữ liệu 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p></div>
 
   <h2>Ghi chú</h2>
   <p class="ghi-chu">
@@ -82,15 +88,15 @@
 
 <script>
 "use strict";
-var CAC_BO = {"vd": {"ten": "Ví dụ minh họa - Mục 2.1 (3 lớp, 3 giảng viên, 3 phòng, 6 buổi)", "slots": ["T2-1", "T2-2", "T3-1", "T3-2", "T4-1", "T4-2"], "phong": {"P1": {"suc_chua": 80, "loai": "LT"}, "P2": {"suc_chua": 50, "loai": "LT"}, "P3": {"suc_chua": 45, "loai": "TH"}}, "giang_vien": {"GV1": {"ten": "GV1", "ban": []}, "GV2": {"ten": "GV2", "ban": []}, "GV3": {"ten": "GV3", "ban": []}}, "buoi": [{"ma": "B1", "lop": "L1", "mon": "Trí tuệ nhân tạo", "sv": 60, "gv": "GV1", "loai": "LT"}, {"ma": "B2", "lop": "L1", "mon": "Cơ sở dữ liệu", "sv": 60, "gv": "GV2", "loai": "LT"}, {"ma": "B3", "lop": "L2", "mon": "Trí tuệ nhân tạo", "sv": 40, "gv": "GV1", "loai": "LT"}, {"ma": "B4", "lop": "L2", "mon": "Lập trình Python", "sv": 40, "gv": "GV3", "loai": "TH"}, {"ma": "B5", "lop": "L3", "mon": "Cơ sở dữ liệu", "sv": 45, "gv": "GV2", "loai": "LT"}, {"ma": "B6", "lop": "L3", "mon": "Lập trình Python", "sv": 45, "gv": "GV3", "loai": "TH"}]}, "bo1": {"ten": "Bộ 1 - Chuẩn (12 lớp, 5 giảng viên, 3 phòng, 24 buổi)", "phong": {"P101": 50, "P102": 60, "P201": 35}, "giang_vien": {"GV01": {"ten": "Thầy An", "ban": ["T2C", "T5C"]}, "GV02": {"ten": "Cô Bình", "ban": ["T4S"]}, "GV03": {"ten": "Cô Chi", "ban": ["T6S"]}, "GV04": {"ten": "Thầy Dũng", "ban": ["T6C"]}, "GV05": {"ten": "Cô Hà", "ban": ["T3C"]}}, "lop": [{"ma": "L01", "mon": "Trí tuệ nhân tạo", "sv": 45, "gv": "GV02"}, {"ma": "L02", "mon": "Trí tuệ nhân tạo", "sv": 38, "gv": "GV05"}, {"ma": "L03", "mon": "Cấu trúc dữ liệu", "sv": 50, "gv": "GV01"}, {"ma": "L04", "mon": "Cơ sở dữ liệu", "sv": 30, "gv": "GV03"}, {"ma": "L05", "mon": "Thiết kế Web", "sv": 42, "gv": "GV03"}, {"ma": "L06", "mon": "Mạng máy tính", "sv": 35, "gv": "GV04"}, {"ma": "L07", "mon": "Học máy", "sv": 40, "gv": "GV02"}, {"ma": "L08", "mon": "Toán rời rạc", "sv": 55, "gv": "GV01"}, {"ma": "L09", "mon": "Hệ điều hành", "sv": 48, "gv": "GV04"}, {"ma": "L10", "mon": "An toàn thông tin", "sv": 33, "gv": "GV05"}, {"ma": "L11", "mon": "Lập trình Python", "sv": 58, "gv": "GV03"}, {"ma": "L12", "mon": "Toán rời rạc", "sv": 44, "gv": "GV01"}], "buoi_moi_lop": 2}, "bo2": {"ten": "Bộ 2 - Mở rộng (16 lớp, 8 giảng viên, 5 phòng, 48 buổi)", "phong": {"P101": 30, "P102": 40, "P201": 50, "P202": 60, "P301": 45}, "giang_vien": {"GV01": {"ten": "Thầy An", "ban": ["T2C"]}, "GV02": {"ten": "Cô Bình", "ban": ["T4S"]}, "GV03": {"ten": "Cô Chi", "ban": ["T6S"]}, "GV04": {"ten": "Thầy Dũng", "ban": ["T3C"]}, "GV05": {"ten": "Cô Hà", "ban": ["T5S"]}, "GV06": {"ten": "Thầy Long", "ban": ["T2S"]}, "GV07": {"ten": "Cô Mai", "ban": ["T5C"]}, "GV08": {"ten": "Thầy Nam", "ban": ["T3S"]}}, "lop": [{"ma": "L01", "mon": "Trí tuệ nhân tạo", "sv": 26, "gv": "GV01"}, {"ma": "L02", "mon": "Cấu trúc dữ liệu", "sv": 33, "gv": "GV02"}, {"ma": "L03", "mon": "Cơ sở dữ liệu", "sv": 40, "gv": "GV03"}, {"ma": "L04", "mon": "Thiết kế Web", "sv": 47, "gv": "GV04"}, {"ma": "L05", "mon": "Mạng máy tính", "sv": 54, "gv": "GV05"}, {"ma": "L06", "mon": "Học máy", "sv": 26, "gv": "GV06"}, {"ma": "L07", "mon": "Toán rời rạc", "sv": 33, "gv": "GV07"}, {"ma": "L08", "mon": "Hệ điều hành", "sv": 40, "gv": "GV08"}, {"ma": "L09", "mon": "An toàn thông tin", "sv": 47, "gv": "GV01"}, {"ma": "L10", "mon": "Lập trình Python", "sv": 54, "gv": "GV02"}, {"ma": "L11", "mon": "Kiến trúc máy tính", "sv": 26, "gv": "GV03"}, {"ma": "L12", "mon": "Xác suất thống kê", "sv": 33, "gv": "GV04"}, {"ma": "L13", "mon": "Trí tuệ nhân tạo", "sv": 40, "gv": "GV05"}, {"ma": "L14", "mon": "Cấu trúc dữ liệu", "sv": 47, "gv": "GV06"}, {"ma": "L15", "mon": "Cơ sở dữ liệu", "sv": 54, "gv": "GV07"}, {"ma": "L16", "mon": "Thiết kế Web", "sv": 26, "gv": "GV08"}], "buoi_moi_lop": 3}};
+var CAC_BO = {"vd": {"ten": "Ví dụ minh họa - Mục 2.1 (3 lớp, 3 giảng viên, 3 phòng, 6 buổi)", "slots": ["T2-1", "T2-2", "T3-1", "T3-2", "T4-1", "T4-2"], "phong": {"P1": {"suc_chua": 80, "loai": "LT"}, "P2": {"suc_chua": 50, "loai": "LT"}, "P3": {"suc_chua": 45, "loai": "TH"}}, "giang_vien": {"GV1": {"ten": "GV1", "ban": []}, "GV2": {"ten": "GV2", "ban": []}, "GV3": {"ten": "GV3", "ban": []}}, "buoi": [{"ma": "B1", "lop": "L1", "mon": "Trí tuệ nhân tạo", "sv": 60, "gv": "GV1", "loai": "LT"}, {"ma": "B2", "lop": "L1", "mon": "Cơ sở dữ liệu", "sv": 60, "gv": "GV2", "loai": "LT"}, {"ma": "B3", "lop": "L2", "mon": "Trí tuệ nhân tạo", "sv": 40, "gv": "GV1", "loai": "LT"}, {"ma": "B4", "lop": "L2", "mon": "Lập trình Python", "sv": 40, "gv": "GV3", "loai": "TH"}, {"ma": "B5", "lop": "L3", "mon": "Cơ sở dữ liệu", "sv": 45, "gv": "GV2", "loai": "LT"}, {"ma": "B6", "lop": "L3", "mon": "Lập trình Python", "sv": 45, "gv": "GV3", "loai": "TH"}]}, "bo1": {"ten": "Bộ dữ liệu 1 (12 lớp, 5 giảng viên, 3 phòng, 24 buổi)", "phong": {"P101": 50, "P102": 60, "P201": 35}, "giang_vien": {"GV01": {"ten": "Thầy An", "ban": ["T2C", "T5C"]}, "GV02": {"ten": "Cô Bình", "ban": ["T4S"]}, "GV03": {"ten": "Cô Chi", "ban": ["T6S"]}, "GV04": {"ten": "Thầy Dũng", "ban": ["T6C"]}, "GV05": {"ten": "Cô Hà", "ban": ["T3C"]}}, "lop": [{"ma": "L01", "mon": "Trí tuệ nhân tạo", "sv": 45, "gv": "GV02"}, {"ma": "L02", "mon": "Trí tuệ nhân tạo", "sv": 38, "gv": "GV05"}, {"ma": "L03", "mon": "Cấu trúc dữ liệu", "sv": 50, "gv": "GV01"}, {"ma": "L04", "mon": "Cơ sở dữ liệu", "sv": 30, "gv": "GV03"}, {"ma": "L05", "mon": "Thiết kế Web", "sv": 42, "gv": "GV03"}, {"ma": "L06", "mon": "Mạng máy tính", "sv": 35, "gv": "GV04"}, {"ma": "L07", "mon": "Học máy", "sv": 40, "gv": "GV02"}, {"ma": "L08", "mon": "Toán rời rạc", "sv": 55, "gv": "GV01"}, {"ma": "L09", "mon": "Hệ điều hành", "sv": 48, "gv": "GV04"}, {"ma": "L10", "mon": "An toàn thông tin", "sv": 33, "gv": "GV05"}, {"ma": "L11", "mon": "Lập trình Python", "sv": 58, "gv": "GV03"}, {"ma": "L12", "mon": "Toán rời rạc", "sv": 44, "gv": "GV01"}], "buoi_moi_lop": 2}, "bo2": {"ten": "Bộ dữ liệu 2 (16 lớp, 8 giảng viên, 5 phòng, 48 buổi)", "phong": {"P101": 30, "P102": 40, "P201": 50, "P202": 60, "P301": 45}, "giang_vien": {"GV01": {"ten": "Thầy An", "ban": ["T2C"]}, "GV02": {"ten": "Cô Bình", "ban": ["T4S"]}, "GV03": {"ten": "Cô Chi", "ban": ["T6S"]}, "GV04": {"ten": "Thầy Dũng", "ban": ["T3C"]}, "GV05": {"ten": "Cô Hà", "ban": ["T5S"]}, "GV06": {"ten": "Thầy Long", "ban": ["T2S"]}, "GV07": {"ten": "Cô Mai", "ban": ["T5C"]}, "GV08": {"ten": "Thầy Nam", "ban": ["T3S"]}}, "lop": [{"ma": "L01", "mon": "Trí tuệ nhân tạo", "sv": 26, "gv": "GV01"}, {"ma": "L02", "mon": "Cấu trúc dữ liệu", "sv": 33, "gv": "GV02"}, {"ma": "L03", "mon": "Cơ sở dữ liệu", "sv": 40, "gv": "GV03"}, {"ma": "L04", "mon": "Thiết kế Web", "sv": 47, "gv": "GV04"}, {"ma": "L05", "mon": "Mạng máy tính", "sv": 54, "gv": "GV05"}, {"ma": "L06", "mon": "Học máy", "sv": 26, "gv": "GV06"}, {"ma": "L07", "mon": "Toán rời rạc", "sv": 33, "gv": "GV07"}, {"ma": "L08", "mon": "Hệ điều hành", "sv": 40, "gv": "GV08"}, {"ma": "L09", "mon": "An toàn thông tin", "sv": 47, "gv": "GV01"}, {"ma": "L10", "mon": "Lập trình Python", "sv": 54, "gv": "GV02"}, {"ma": "L11", "mon": "Kiến trúc máy tính", "sv": 26, "gv": "GV03"}, {"ma": "L12", "mon": "Xác suất thống kê", "sv": 33, "gv": "GV04"}, {"ma": "L13", "mon": "Trí tuệ nhân tạo", "sv": 40, "gv": "GV05"}, {"ma": "L14", "mon": "Cấu trúc dữ liệu", "sv": 47, "gv": "GV06"}, {"ma": "L15", "mon": "Cơ sở dữ liệu", "sv": 54, "gv": "GV07"}, {"ma": "L16", "mon": "Thiết kế Web", "sv": 26, "gv": "GV08"}], "buoi_moi_lop": 3}};
 var CPSAT_LICH = {"vd": {"B1|0": ["T3-1", "P1"], "B2|0": ["T4-1", "P1"], "B3|0": ["T2-1", "P1"], "B4|0": ["T3-1", "P3"], "B5|0": ["T3-1", "P2"], "B6|0": ["T2-1", "P3"]}, "bo1": {"L01|0": ["T2C", "P101"], "L01|1": ["T4C", "P102"], "L02|0": ["T6S", "P102"], "L02|1": ["T4C", "P101"], "L03|0": ["T5S", "P102"], "L03|1": ["T6S", "P101"], "L04|0": ["T2C", "P102"], "L04|1": ["T3S", "P201"], "L05|0": ["T2S", "P101"], "L05|1": ["T4S", "P101"], "L06|0": ["T4S", "P201"], "L06|1": ["T6S", "P201"], "L07|0": ["T5S", "P101"], "L07|1": ["T6C", "P101"], "L08|0": ["T2S", "P102"], "L08|1": ["T4S", "P102"], "L09|0": ["T3C", "P101"], "L09|1": ["T3S", "P102"], "L10|0": ["T5S", "P201"], "L10|1": ["T2S", "P201"], "L11|0": ["T5C", "P102"], "L11|1": ["T3C", "P102"], "L12|0": ["T3S", "P101"], "L12|1": ["T6C", "P102"]}, "bo2": {"L01|0": ["T6S", "P101"], "L01|1": ["T6C", "P102"], "L01|2": ["T5C", "P301"], "L02|0": ["T6C", "P301"], "L02|1": ["T4C", "P301"], "L02|2": ["T6S", "P301"], "L03|0": ["T5C", "P102"], "L03|1": ["T5S", "P301"], "L03|2": ["T4S", "P301"], "L04|0": ["T5C", "P201"], "L04|1": ["T6C", "P201"], "L04|2": ["T6S", "P201"], "L05|0": ["T4C", "P202"], "L05|1": ["T6C", "P202"], "L05|2": ["T6S", "P202"], "L06|0": ["T5S", "P101"], "L06|1": ["T4C", "P101"], "L06|2": ["T4S", "P101"], "L07|0": ["T6S", "P102"], "L07|1": ["T4S", "P202"], "L07|2": ["T3C", "P301"], "L08|0": ["T5S", "P102"], "L08|1": ["T4C", "P102"], "L08|2": ["T4S", "P102"], "L09|0": ["T5S", "P201"], "L09|1": ["T4C", "P201"], "L09|2": ["T4S", "P201"], "L10|0": ["T5C", "P202"], "L10|1": ["T5S", "P202"], "L10|2": ["T3C", "P202"], "L11|0": ["T3C", "P102"], "L11|1": ["T3S", "P101"], "L11|2": ["T2S", "P301"], "L12|0": ["T3S", "P301"], "L12|1": ["T2C", "P301"], "L12|2": ["T2S", "P201"], "L13|0": ["T3S", "P102"], "L13|1": ["T2C", "P102"], "L13|2": ["T2S", "P102"], "L14|0": ["T3C", "P201"], "L14|1": ["T3S", "P201"], "L14|2": ["T2C", "P201"], "L15|0": ["T3S", "P202"], "L15|1": ["T2C", "P202"], "L15|2": ["T2S", "P202"], "L16|0": ["T2S", "P101"], "L16|1": ["T3C", "P101"], "L16|2": ["T2C", "P101"]}};
-var CPSAT_MS = {"vd": null, "bo1": 35.9, "bo2": 186.6};
+var CPSAT_MS = {"vd": 6.7, "bo1": 35.9, "bo2": 186.6};
 var SLOTS_MAC_DINH = ["T2S","T2C","T3S","T3C","T4S","T4C","T5S","T5C","T6S","T6C"];
 var TEN_TT = {
   thuan: "Backtracking thuần",
-  mrvfc: "Backtracking + MRV + Forward Checking",
-  minconf: "Min-Conflicts (tìm kiếm cục bộ)",
-  cpsat: "OR-Tools CP-SAT (tối ưu)"
+  mrvfc: "MRV + Forward Checking",
+  minconf: "Min-Conflicts",
+  cpsat: "CP-SAT"
 };
 var GIOI_HAN_NUT = 300000;
 
@@ -342,10 +348,10 @@ function kiemTraChiTiet(ds, assignment) {
   var thieu = vars.length - vals.length;
   return [
     { ma: "C1", ten: "Không trùng giảng viên", so: dem.C1, chiTiet: dem.C1 + " cặp buổi trùng giảng viên trong cùng khung giờ" },
-    { ma: "C2", ten: "Không trùng phòng học", so: dem.C2, chiTiet: dem.C2 + " cặp buổi trùng phòng trong cùng khung giờ" },
-    { ma: "C3", ten: "Không trùng lớp học", so: dem.C3, chiTiet: dem.C3 + " cặp buổi trùng lớp trong cùng khung giờ" },
+    { ma: "C2", ten: "Không trùng phòng", so: dem.C2, chiTiet: dem.C2 + " cặp buổi trùng phòng trong cùng khung giờ" },
+    { ma: "C3", ten: "Không trùng lớp", so: dem.C3, chiTiet: dem.C3 + " cặp buổi trùng lớp trong cùng khung giờ" },
     { ma: "C4", ten: "Xếp đủ số buổi", so: thieu, chiTiet: "Đã xếp " + vals.length + "/" + vars.length + " buổi" },
-    { ma: "C5", ten: "Phòng phù hợp (sức chứa và loại phòng)", so: dem.C5, chiTiet: dem.C5 + " buổi xếp vào phòng không đủ chỗ hoặc sai loại phòng" },
+    { ma: "C5", ten: "Phòng phù hợp loại buổi", so: dem.C5, chiTiet: dem.C5 + " buổi xếp vào phòng không đủ chỗ hoặc sai loại phòng" },
     { ma: "C6", ten: "Không xếp vào giờ bận của giảng viên", so: dem.C6, chiTiet: dem.C6 + " buổi rơi vào khung giờ giảng viên đã khai báo bận" }
   ];
 }
@@ -456,7 +462,52 @@ function soSanh() {
 $("bo").addEventListener("change", function () { moTaBo($("bo").value); });
 $("chay").addEventListener("click", chayMot);
 $("sosanh").addEventListener("click", soSanh);
+
+function xemDuLieu() {
+  var ds = CAC_BO[$("bo").value];
+  $("tieu-de-du-lieu").textContent = "Dữ liệu đầu vào - " + ds.ten;
+  var html = "<h3>Phòng học</h3><table><tr><th>Phòng</th><th>Sức chứa</th><th>Loại phòng</th></tr>";
+  Object.keys(ds.phong).forEach(function (phong) {
+    html += "<tr><td class='so'>" + phong + "</td><td class='so'>" + sucChua(ds, phong) + " chỗ</td><td class='so'>" +
+      (loaiPhong(ds, phong) || "-") + "</td></tr>";
+  });
+  html += "</table><h3>Giảng viên và khung giờ bận (ràng buộc C6)</h3>" +
+    "<table><tr><th>Mã GV</th><th>Họ tên</th><th>Khung giờ bận</th></tr>";
+  Object.keys(ds.giang_vien).forEach(function (ma) {
+    var g = ds.giang_vien[ma];
+    html += "<tr><td class='so'>" + ma + "</td><td>" + g.ten + "</td><td>" +
+      (g.ban.length ? g.ban.map(nhanSlot).join(", ") : "-") + "</td></tr>";
+  });
+  if (ds.buoi) {
+    html += "</table><h3>Buổi học cần xếp</h3><table><tr><th>Mã buổi</th><th>Lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th><th>Loại phòng cần</th></tr>";
+    ds.buoi.forEach(function (b) {
+      html += "<tr><td class='so'>" + b.ma + "</td><td class='so'>" + b.lop + "</td><td>" + b.mon +
+        "</td><td class='so'>" + b.sv + "</td><td>" + b.gv + " - " + ds.giang_vien[b.gv].ten +
+        "</td><td class='so'>" + (b.loai || "-") + "</td></tr>";
+    });
+  } else {
+    html += "</table><h3>Lớp học phần (mỗi lớp học " + ds.buoi_moi_lop + " buổi)</h3>" +
+      "<table><tr><th>Mã lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th></tr>";
+    ds.lop.forEach(function (lop) {
+      html += "<tr><td class='so'>" + lop.ma + "</td><td>" + lop.mon + "</td><td class='so'>" + lop.sv +
+        "</td><td>" + lop.gv + " - " + ds.giang_vien[lop.gv].ten + "</td></tr>";
+    });
+  }
+  $("noi-dung-du-lieu").innerHTML = html + "</table>";
+  $("nen-mo").style.display = "block";
+}
+$("xem-du-lieu").addEventListener("click", xemDuLieu);
+$("dong-hop").addEventListener("click", function () { $("nen-mo").style.display = "none"; });
+$("nen-mo").addEventListener("click", function (e) { if (e.target === this) this.style.display = "none"; });
 moTaBo($("bo").value);
 </script>
+
+<div id="nen-mo" class="nen-mo">
+  <div class="hop-thoai">
+    <button id="dong-hop" class="phu-btn dong-dau">Đóng</button>
+    <h2 id="tieu-de-du-lieu">Dữ liệu đầu vào</h2>
+    <div id="noi-dung-du-lieu"></div>
+  </div>
+</div>
 </body>
 </html>
