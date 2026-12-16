@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Demo xếp thời khóa biểu bằng CSP - Nhóm 7 IT6094</title>
+<title>Chương trình minh họa xếp thời khóa biểu bằng CSP - Nhóm 7 IT6094</title>
 <style>
   body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f2f2f2; color: #222; }
   .trang { max-width: 1100px; margin: 0 auto; background: #fff; padding: 20px 28px 32px; min-height: 100vh; }
@@ -40,7 +40,7 @@
 <body>
 <div class="trang">
   <h1>XẾP THỜI KHÓA BIỂU BẰNG BÀI TOÁN THỎA MÃN RÀNG BUỘC (CSP)</h1>
-  <p class="phu">Đồ án Trí tuệ nhân tạo (IT6094) - Nhóm 7 &middot; Demo chạy trực tiếp trên trình duyệt, không cần mạng</p>
+  <p class="phu">Đồ án Trí tuệ nhân tạo (IT6094) - Nhóm 7 &middot; Chạy trực tiếp trên trình duyệt, không cần mạng</p>
 
   <div class="dieu-khien">
     <label for="bo">Bộ dữ liệu:</label>
@@ -51,10 +51,10 @@
     </select>
     <label for="tt">Thuật toán:</label>
     <select id="tt">
-      <option value="thuan">Backtracking thuần</option>
-      <option value="mrvfc" selected>MRV + Forward Checking</option>
-      <option value="minconf">Min-Conflicts</option>
-      <option value="cpsat">CP-SAT</option>
+      <option value="thuan">Quay lui thuần</option>
+      <option value="mrvfc" selected>Quay lui + MRV + Kiểm tra trước</option>
+      <option value="minconf">Min-Conflicts (tìm kiếm cục bộ)</option>
+      <option value="cpsat">Bộ giải CP-SAT (OR-Tools)</option>
     </select>
     <button id="chay">Chạy</button>
     <button id="sosanh" class="phu-btn">So sánh cả 4 thuật toán</button>
@@ -74,14 +74,14 @@
   <div id="kiem-tra"><p class="ghi-chu">Chạy thuật toán để kiểm tra.</p></div>
 
   <h2>Bảng so sánh 4 thuật toán</h2>
-  <div id="bang-so-sanh"><p class="ghi-chu">Bấm "So sánh cả 4 thuật toán" để chạy và điền bảng. Lưu ý: Backtracking thuần trên Bộ dữ liệu 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p></div>
+  <div id="bang-so-sanh"><p class="ghi-chu">Bấm "So sánh cả 4 thuật toán" để chạy và điền bảng. Lưu ý: Quay lui thuần trên Bộ dữ liệu 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p></div>
 
   <h2>Ghi chú</h2>
   <p class="ghi-chu">
-    Backtracking thuần, MRV + Forward Checking và Min-Conflicts chạy thật bằng JavaScript ngay trên trang này,
-    thời gian đo bằng performance.now() nên có thể lệch nhẹ so với báo cáo (khác máy, khác ngôn ngữ).
-    Min-Conflicts dùng seed cố định 42 giống bản Python. CP-SAT không chạy được trong trình duyệt nên hiển thị
-    kết quả CP-SAT (OR-Tools) tính sẵn từ chương trình Python, kèm thời gian đo trong báo cáo.
+    Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts chạy thật ngay trên trang này,
+    thời gian đo trực tiếp trên trình duyệt nên có thể lệch nhẹ so với báo cáo (khác máy).
+    Min-Conflicts dùng hạt giống cố định 42 giống chương trình Python. Bộ giải CP-SAT không chạy được trong trình duyệt nên hiển thị
+    kết quả bộ giải CP-SAT (OR-Tools) tính sẵn từ chương trình Python, kèm thời gian đo trong báo cáo.
     Điểm S là số buổi xếp vào buổi sáng (ràng buộc mềm, càng cao càng tốt).
   </p>
 </div>
@@ -93,10 +93,10 @@ var CPSAT_LICH = {"vd": {"B1|0": ["T3-1", "P1"], "B2|0": ["T4-1", "P1"], "B3|0":
 var CPSAT_MS = {"vd": 6.7, "bo1": 35.9, "bo2": 186.6};
 var SLOTS_MAC_DINH = ["T2S","T2C","T3S","T3C","T4S","T4C","T5S","T5C","T6S","T6C"];
 var TEN_TT = {
-  thuan: "Backtracking thuần",
-  mrvfc: "MRV + Forward Checking",
-  minconf: "Min-Conflicts",
-  cpsat: "CP-SAT"
+  thuan: "Quay lui thuần",
+  mrvfc: "Quay lui + MRV + Kiểm tra trước",
+  minconf: "Min-Conflicts (tìm kiếm cục bộ)",
+  cpsat: "Bộ giải CP-SAT (OR-Tools)"
 };
 var GIOI_HAN_NUT = 300000;
 
@@ -432,7 +432,7 @@ function chayMot() {
     if (ttKey === "minconf") html += "Số bước sửa xung đột: <b>" + r.nodes + "</b> (khởi động lại " + r.backtracks + " lần)<br>";
     else if (r.nodes !== null) html += "Số nút đã duyệt: <b>" + r.nodes.toLocaleString("vi-VN") + "</b> &middot; Số lần quay lui: " + r.backtracks + "<br>";
     html += "Thời gian: <b>" + fmtMs(r.ms) + "</b>" +
-      (r.tinhSan ? " (kết quả CP-SAT (OR-Tools) tính sẵn từ chương trình Python, thời gian theo báo cáo)" : " (đo trực tiếp trên trình duyệt)");
+      (r.tinhSan ? " (kết quả bộ giải CP-SAT (OR-Tools) tính sẵn từ chương trình Python, thời gian theo báo cáo)" : " (đo trực tiếp trên trình duyệt)");
     $("ket-qua").innerHTML = html;
     if (r.ok) { veLich(boKey, r.assignment); veKiemTra(boKey, r.assignment); }
     else {
@@ -453,7 +453,7 @@ function soSanh() {
         "</td><td class='so'>" + (r.ok ? r.diem + "/" + r.tong : "-") + "</td><td class='so'>" +
         (r.nodes === null ? "-" : r.nodes.toLocaleString("vi-VN")) + "</td><td class='so'>" + fmtMs(r.ms) + "</td></tr>";
     });
-    html += "</table><p class='ghi-chu'>* CP-SAT: kết quả tính sẵn từ OR-Tools (Python), thời gian theo báo cáo. " +
+    html += "</table><p class='ghi-chu'>* Bộ giải CP-SAT: kết quả tính sẵn từ OR-Tools (Python), thời gian theo báo cáo. " +
       "Ba thuật toán còn lại chạy thật trên trình duyệt nên thời gian có thể lệch nhẹ so với báo cáo.</p>";
     $("bang-so-sanh").innerHTML = html;
     $("trang-thai").textContent = "";
