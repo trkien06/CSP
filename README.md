@@ -11,13 +11,13 @@ xếp chung một phòng, hoặc lớp phải học hai môn trong cùng một k
 này mô hình hóa việc xếp lịch thành bài toán thỏa mãn ràng buộc (Constraint
 Satisfaction Problem - CSP) rồi cài đặt 4 phương pháp giải để so sánh với nhau:
 
-1. **Backtracking thuần** — duyệt quay lui theo thứ tự cố định.
-2. **Backtracking + MRV + Forward Checking** — chọn biến có miền giá trị còn lại
+1. **Quay lui thuần** — duyệt quay lui theo thứ tự cố định.
+2. **Quay lui + MRV + Kiểm tra trước (Forward Checking)** — chọn biến có miền giá trị còn lại
    nhỏ nhất trước, đồng thời loại sớm các giá trị gây xung đột.
-3. **Min-Conflicts** — bắt đầu từ một lịch đầy đủ nhưng còn xung đột, rồi lặp lại
+3. **Min-Conflicts (tìm kiếm cục bộ)** — bắt đầu từ một lịch đầy đủ nhưng còn xung đột, rồi lặp lại
    việc sửa buổi học đang vi phạm nhiều nhất (khởi tạo ngẫu nhiên, tối đa 20 lần
    khởi động lại).
-4. **CP-SAT (OR-Tools)** — khai báo biến, ràng buộc và hàm mục tiêu cho bộ giải
+4. **Bộ giải CP-SAT (OR-Tools)** — khai báo biến, ràng buộc và hàm mục tiêu cho bộ giải
    của Google, bộ giải tự tìm nghiệm tối ưu.
 
 ## Mô hình bài toán
@@ -41,8 +41,8 @@ Chương trình chạy trên 3 bộ dữ liệu có quy mô tăng dần:
 | Bộ dữ liệu | Lớp | Giảng viên | Phòng | Số buổi |
 |---|---|---|---|---|
 | Ví dụ minh họa | 3 | 3 | 3 | 6 |
-| Bộ 1 - Chuẩn | 12 | 5 | 3 | 24 |
-| Bộ 2 - Mở rộng | 16 | 8 | 5 | 48 |
+| Bộ dữ liệu 1 | 12 | 5 | 3 | 24 |
+| Bộ dữ liệu 2 | 16 | 8 | 5 | 48 |
 
 Khung giờ gồm 5 ngày (Thứ 2 đến Thứ 6), mỗi ngày 2 ca sáng/chiều.
 
@@ -50,28 +50,28 @@ Khung giờ gồm 5 ngày (Thứ 2 đến Thứ 6), mỗi ngày 2 ca sáng/chi�
 
 Kết quả đo trên cùng một máy, khớp với Bảng 3.1 trong báo cáo:
 
-**Bộ 1 (24 buổi)**
+**Bộ dữ liệu 1 (24 buổi)**
 
 | Thuật toán | Thời gian | Điểm S |
 |---|---|---|
-| Backtracking thuần | 0,3 ms | 12/24 |
-| MRV + Forward Checking | 0,8 ms | 14/24 |
+| Quay lui thuần | 0,3 ms | 12/24 |
+| Quay lui + MRV + Kiểm tra trước | 0,8 ms | 14/24 |
 | Min-Conflicts | 5,0 ms (34 bước sửa) | 13/24 |
 | CP-SAT | 35,9 ms | **15/24 (tối ưu)** |
 
-**Bộ 2 (48 buổi)**
+**Bộ dữ liệu 2 (48 buổi)**
 
 | Thuật toán | Thời gian | Điểm S |
 |---|---|---|
-| Backtracking thuần | vượt giới hạn 300.000 nút, không ra lịch | — |
-| MRV + Forward Checking | 4,1 ms (49 nút) | 25/48 |
+| Quay lui thuần | vượt giới hạn 300.000 nút, không ra lịch | — |
+| Quay lui + MRV + Kiểm tra trước | 4,1 ms (49 nút) | 25/48 |
 | Min-Conflicts | 71,9 ms (145 bước sửa) | 24/48 |
 | CP-SAT | 186,6 ms | **25/48 (tối ưu)** |
 
 Nhận xét ngắn: MRV + Forward Checking nhanh nhất và vẫn tìm được lịch tốt,
 CP-SAT chậm hơn nhưng chứng minh được nghiệm tối ưu, Min-Conflicts linh hoạt
-khi cần sửa lịch có sẵn, còn Backtracking thuần chỉ hợp với bài toán nhỏ —
-lên Bộ 2 là không duyệt hết nổi.
+khi cần sửa lịch có sẵn, còn Quay lui thuần chỉ hợp với bài toán nhỏ —
+lên Bộ dữ liệu 2 là không duyệt hết nổi.
 
 ## Cách chạy
 
@@ -81,7 +81,7 @@ lên Bộ 2 là không duyệt hết nổi.
 python demo.py
 ```
 
-Ba thuật toán Backtracking, MRV + Forward Checking và Min-Conflicts chỉ dùng
+Ba thuật toán Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts chỉ dùng
 thư viện chuẩn của Python. Riêng CP-SAT cần cài thêm OR-Tools:
 
 ```bash
@@ -94,9 +94,14 @@ lưới thời khóa biểu theo khung giờ và kiểm tra lại 6 ràng buộc
 ### Bản web
 
 Mở file `demo-web-ttnt.html` bằng trình duyệt là chạy, không cần cài đặt hay
-máy chủ. Ba thuật toán Backtracking, MRV + Forward Checking và Min-Conflicts
+máy chủ. Giao diện một trang giống trong báo cáo: thanh tiêu đề xanh, khu vực
+chọn bộ dữ liệu/thuật toán, nút Xếp lịch, So sánh cả 4 thuật toán và Xem dữ
+liệu đầu vào; sau khi xếp lịch có 5 thẻ chỉ số (trạng thái nghiệm, thời gian
+chạy, số nút duyệt/bước lặp, điểm S, số buổi đã xếp), phần kiểm tra lại các
+ràng buộc C1–C6, lưới thời khóa biểu có lọc nhanh theo lớp hoặc giảng viên,
+và bảng so sánh 4 thuật toán. Ba thuật toán Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts
 chạy trực tiếp bằng JavaScript trên trình duyệt; kết quả CP-SAT là nghiệm
-OR-Tools tính sẵn và được ghi rõ trên trang. Lưu ý Backtracking thuần ở Bộ 2
+OR-Tools tính sẵn và được ghi rõ trên trang. Lưu ý Quay lui thuần ở Bộ dữ liệu 2
 chạy tới giới hạn 300.000 nút mất khoảng 16 giây, trang sẽ đứng trong lúc đó.
 
 ## Cấu trúc thư mục
