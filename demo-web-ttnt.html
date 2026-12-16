@@ -3,92 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chương trình minh họa xếp thời khóa biểu bằng CSP - Nhóm 7 IT6094</title>
+<title>Xếp thời khóa biểu bằng bài toán thỏa mãn ràng buộc (CSP) - Nhóm 7 IT6094</title>
 <style>
-  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f2f2f2; color: #222; }
-  .trang { max-width: 1100px; margin: 0 auto; background: #fff; padding: 20px 28px 32px; min-height: 100vh; }
-  h1 { font-size: 22px; text-align: center; margin: 6px 0 2px; }
-  .phu { text-align: center; color: #555; margin: 0 0 18px; font-size: 14px; }
-  .dieu-khien { border: 1px solid #ccc; background: #fafafa; padding: 12px 16px; margin-bottom: 16px; }
-  .dieu-khien label { font-weight: bold; font-size: 14px; margin-right: 6px; }
-  .dieu-khien select { padding: 5px; font-size: 14px; margin-right: 18px; }
-  button { padding: 6px 16px; font-size: 14px; cursor: pointer; background: #2f5597; color: #fff; border: 1px solid #2f5597; }
-  button.phu-btn { background: #fff; color: #2f5597; margin-left: 8px; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f5f5f5; color: #222; font-size: 14px; }
+  .dau-trang { background: #1f4e79; color: #fff; padding: 18px 0 16px; }
+  .dau-trang .trong { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+  .dau-trang h1 { font-size: 21px; margin: 0 0 6px; }
+  .dau-trang p { margin: 0; color: #d9e6f2; font-size: 13px; line-height: 1.5; }
+  .trang { max-width: 1180px; margin: 0 auto; padding: 18px 20px 10px; }
+  .panel { background: #fff; border: 1px solid #ccc; padding: 16px 20px; margin-bottom: 16px; }
+  .panel h2 { font-size: 16px; color: #1f4e79; margin: 0 0 10px; }
+  .hai-cot { display: flex; gap: 36px; flex-wrap: wrap; }
+  .cot { flex: 1 1 320px; }
+  .cot label { display: block; font-weight: bold; margin-bottom: 6px; }
+  .cot select { width: 100%; padding: 7px; font-size: 14px; background: #f2f2f2; border: 1px solid #999; }
+  .thong-tin-nho { color: #666; font-size: 13px; line-height: 1.55; margin-top: 8px; }
+  .hang-nut { margin-top: 16px; }
+  button { padding: 8px 22px; font-size: 14px; cursor: pointer; border: 1px solid #1f4e79; background: #fff; color: #1f4e79; margin-right: 12px; }
+  button.chinh { background: #2e75b6; border-color: #2e75b6; color: #fff; font-weight: bold; }
+  button.nhe { background: #eaf1f8; }
   button:hover { opacity: .88; }
-  h2 { font-size: 17px; border-bottom: 2px solid #2f5597; padding-bottom: 4px; margin: 22px 0 10px; }
+  #trang-thai { margin-top: 14px; font-size: 13px; }
+  .the-chi-so { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .the { flex: 1 1 160px; background: #fff; border: 1px solid #ccc; padding: 10px 14px; }
+  .the .nhan { color: #666; font-size: 13px; margin-bottom: 4px; }
+  .the .gia-tri { font-size: 17px; font-weight: bold; color: #1f4e79; }
+  .the .gia-tri.ok { color: #1e7a1e; }
+  .the .gia-tri.loi { color: #b00020; }
+  .ghi-chu { color: #666; font-size: 13px; line-height: 1.6; }
+  .danh-sach-kiem-tra { list-style: none; margin: 8px 0 0; padding: 0; }
+  .danh-sach-kiem-tra li { padding: 7px 0; border-bottom: 1px dotted #bbb; }
+  .dau-tich { color: #1e7a1e; font-weight: bold; margin-right: 6px; }
+  .dau-x { color: #b00020; font-weight: bold; margin-right: 6px; }
+  .chi-tiet { color: #666; }
+  .dau-lich { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .loc select { padding: 5px; font-size: 14px; background: #f2f2f2; border: 1px solid #999; }
+  .chu-thich { font-size: 13px; color: #444; margin: 4px 0 10px; }
+  .o-mau { display: inline-block; width: 13px; height: 13px; border: 1px solid #bbb; vertical-align: -2px; margin: 0 5px 0 14px; }
+  .o-mau:first-child { margin-left: 0; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; }
-  th { background: #dbe4f0; text-align: center; }
-  td.gio { text-align: center; font-weight: bold; background: #f2f2f2; white-space: nowrap; width: 110px; }
-  td.sang { background: #fff8e6; }
-  .buoi b { color: #2f5597; }
-  .buoi .gv { color: #555; font-size: 12px; }
-  .trong { color: #bbb; text-align: center; }
-  .ket-qua { font-size: 14px; line-height: 1.7; }
+  th, td { border: 1px solid #bbb; padding: 7px 9px; vertical-align: top; text-align: left; }
+  th { background: #1f4e79; color: #fff; }
+  td.gio { font-weight: bold; background: #eaf1f8; white-space: nowrap; width: 125px; }
+  td.co-buoi { background: #eaf1f8; }
+  td.sang-trong { background: #fff8e6; }
+  td.chieu-trong { background: #f7f7f7; }
+  td.mo { opacity: .25; }
+  .buoi b { display: block; margin-bottom: 2px; }
+  .trong { color: #999; text-align: center; }
+  td.so { text-align: left; }
   .ok { color: #1e7a1e; font-weight: bold; }
   .loi { color: #b00020; font-weight: bold; }
-  td.so { text-align: center; }
-  .ghi-chu { font-size: 13px; color: #555; line-height: 1.6; }
-  #trang-thai { font-size: 14px; color: #b06000; margin-left: 12px; }
-  .nen-mo { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,.45); z-index: 10; }
-  .hop-thoai { background: #fff; max-width: 760px; margin: 40px auto; padding: 18px 24px 22px; max-height: 82vh; overflow-y: auto; border: 1px solid #999; }
-  .hop-thoai h2 { margin-top: 4px; }
-  .hop-thoai h3 { font-size: 15px; margin: 16px 0 6px; }
-  .dong-dau { float: right; }
+  .chan-trang { text-align: center; color: #666; font-size: 13px; padding: 14px 20px 26px; line-height: 1.6; }
+  .nen-mo { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,.5); z-index: 10; overflow-y: auto; }
+  .hop-thoai { background: #fff; max-width: 860px; margin: 34px auto; padding: 20px 26px 24px; border: 1px solid #999; }
+  .hop-thoai h2 { font-size: 17px; color: #1f4e79; margin: 0 90px 10px 0; }
+  .hop-thoai h3 { font-size: 15px; color: #1f4e79; margin: 18px 0 7px; }
+  .dong-dau { float: right; margin-right: 0; padding: 6px 20px; }
 </style>
 </head>
 <body>
-<div class="trang">
-  <h1>XẾP THỜI KHÓA BIỂU BẰNG BÀI TOÁN THỎA MÃN RÀNG BUỘC (CSP)</h1>
-  <p class="phu">Đồ án Trí tuệ nhân tạo (IT6094) - Nhóm 7 &middot; Chạy trực tiếp trên trình duyệt, không cần mạng</p>
+<div class="dau-trang">
+  <div class="trong">
+    <h1>XẾP THỜI KHÓA BIỂU BẰNG BÀI TOÁN THỎA MÃN RÀNG BUỘC (CSP)</h1>
+    <p>Mỗi buổi học là một biến, miền giá trị là các cặp (khung giờ, phòng) sau khi lọc theo sức chứa, loại phòng và giờ bận của giảng viên. Ràng buộc cứng C1-C6, ràng buộc mềm là ưu tiên xếp vào buổi sáng.</p>
+  </div>
+</div>
 
-  <div class="dieu-khien">
-    <label for="bo">Bộ dữ liệu:</label>
-    <select id="bo">
-      <option value="vd">Ví dụ minh họa (6 buổi)</option>
-      <option value="bo1" selected>Bộ dữ liệu 1 (24 buổi)</option>
-      <option value="bo2">Bộ dữ liệu 2 (48 buổi)</option>
-    </select>
-    <label for="tt">Thuật toán:</label>
-    <select id="tt">
-      <option value="thuan">Quay lui thuần</option>
-      <option value="mrvfc" selected>Quay lui + MRV + Kiểm tra trước</option>
-      <option value="minconf">Min-Conflicts (tìm kiếm cục bộ)</option>
-      <option value="cpsat">Bộ giải CP-SAT (OR-Tools)</option>
-    </select>
-    <button id="chay">Chạy</button>
-    <button id="sosanh" class="phu-btn">So sánh cả 4 thuật toán</button>
-    <button id="xem-du-lieu" class="phu-btn">Xem dữ liệu đầu vào</button>
-    <span id="trang-thai"></span>
+<div class="trang">
+  <div class="panel">
+    <div class="hai-cot">
+      <div class="cot">
+        <label for="bo">Bộ dữ liệu</label>
+        <select id="bo">
+          <option value="vd">Ví dụ minh họa (3 lớp, 3 giảng viên, 3 phòng, 6 buổi)</option>
+          <option value="bo1" selected>Bộ dữ liệu 1 (12 lớp, 5 giảng viên, 3 phòng, 24 buổi)</option>
+          <option value="bo2">Bộ dữ liệu 2 (16 lớp, 8 giảng viên, 5 phòng, 48 buổi)</option>
+        </select>
+        <div id="thong-tin-bo" class="thong-tin-nho"></div>
+      </div>
+      <div class="cot">
+        <label for="tt">Thuật toán</label>
+        <select id="tt">
+          <option value="thuan">Quay lui thuần</option>
+          <option value="mrvfc" selected>Quay lui + MRV + Kiểm tra trước</option>
+          <option value="minconf">Min-Conflicts (tìm kiếm cục bộ)</option>
+          <option value="cpsat">Bộ giải CP-SAT (OR-Tools)</option>
+        </select>
+        <div class="thong-tin-nho">Muốn chạy cả 4 thuật toán cùng lúc thì bấm nút So sánh ở dưới.</div>
+      </div>
+    </div>
+    <div class="hang-nut">
+      <button id="chay" class="chinh">Xếp lịch</button>
+      <button id="sosanh" class="nhe">So sánh cả 4 thuật toán</button>
+      <button id="xem-du-lieu">Xem dữ liệu đầu vào</button>
+    </div>
+    <div id="trang-thai">Chưa xếp lịch. Chọn bộ dữ liệu và thuật toán rồi bấm Xếp lịch.</div>
   </div>
 
-  <div id="thong-tin-bo" class="ghi-chu"></div>
+  <div id="the-chi-so" class="the-chi-so" style="display:none"></div>
 
-  <h2>Kết quả</h2>
-  <div id="ket-qua" class="ket-qua">Chọn bộ dữ liệu và thuật toán rồi bấm <b>Chạy</b>.</div>
+  <div class="panel" id="panel-kiem-tra" style="display:none">
+    <h2>Kiểm tra lại các ràng buộc</h2>
+    <p class="ghi-chu" style="margin:0">Phần này kiểm tra lại lịch vừa xếp bằng một hàm riêng, không dùng chung code với thuật toán xếp lịch.</p>
+    <div id="kiem-tra"></div>
+  </div>
 
-  <h2>Thời khóa biểu</h2>
-  <div id="lich"><p class="ghi-chu">Chưa có lịch. Ô nền vàng nhạt là buổi sáng (tính vào điểm S).</p></div>
+  <div class="panel" id="panel-lich" style="display:none">
+    <div class="dau-lich">
+      <h2 style="margin:0">Thời khóa biểu kết quả</h2>
+      <div class="loc"><label for="loc">Lọc xem nhanh:</label>
+        <select id="loc"><option value="">Tất cả</option></select>
+      </div>
+    </div>
+    <div class="chu-thich"><span class="o-mau" style="background:#fff8e6"></span>Ca sáng<span class="o-mau" style="background:#f7f7f7"></span>Ca chiều<span class="o-mau" style="background:#f8d7da"></span>Buổi bị xung đột</div>
+    <div id="lich"></div>
+  </div>
 
-  <h2>Kiểm tra ràng buộc cứng C1-C6</h2>
-  <div id="kiem-tra"><p class="ghi-chu">Chạy thuật toán để kiểm tra.</p></div>
+  <div class="panel" id="panel-so-sanh" style="display:none">
+    <h2 id="tieu-de-so-sanh">So sánh 4 thuật toán</h2>
+    <div id="bang-so-sanh"></div>
+  </div>
 
-  <h2>Bảng so sánh 4 thuật toán</h2>
-  <div id="bang-so-sanh"><p class="ghi-chu">Bấm "So sánh cả 4 thuật toán" để chạy và điền bảng. Lưu ý: Quay lui thuần trên Bộ dữ liệu 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p></div>
-
-  <h2>Ghi chú</h2>
-  <p class="ghi-chu">
-    Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts chạy thật ngay trên trang này,
-    thời gian đo trực tiếp trên trình duyệt nên có thể lệch nhẹ so với báo cáo (khác máy).
-    Min-Conflicts dùng hạt giống cố định 42 giống chương trình Python. Bộ giải CP-SAT không chạy được trong trình duyệt nên hiển thị
-    kết quả bộ giải CP-SAT (OR-Tools) tính sẵn từ chương trình Python, kèm thời gian đo trong báo cáo.
-    Điểm S là số buổi xếp vào buổi sáng (ràng buộc mềm, càng cao càng tốt).
-  </p>
+  <p class="ghi-chu">Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts chạy thật ngay trên trang này, thời gian đo trực tiếp trên trình duyệt nên có thể lệch nhẹ so với báo cáo (khác máy). Min-Conflicts dùng hạt giống cố định 42 giống chương trình Python. Bộ giải CP-SAT không chạy được trong trình duyệt nên hiển thị kết quả tính sẵn từ chương trình Python, kèm thời gian đo trong báo cáo. Điểm S là số buổi xếp vào buổi sáng (ràng buộc mềm, càng cao càng tốt). Lưu ý: Quay lui thuần trên Bộ dữ liệu 2 sẽ chạy tới giới hạn 300.000 nút, mất khoảng 15 giây và trang có thể đơ trong lúc chạy, cứ chờ nó chạy xong.</p>
 </div>
+
+<div class="chan-trang">Chương trình minh họa bài tập lớn môn Trí tuệ nhân tạo (IT6094) - Nhóm 7 - Đề tài: Lập lịch thời khóa biểu bằng bài toán thỏa mãn ràng buộc (CSP). Thuật toán quay lui có giới hạn an toàn 300.000 nút duyệt.</div>
 
 <div id="nen-mo" class="nen-mo">
   <div class="hop-thoai">
-    <button id="dong-hop" class="phu-btn dong-dau">Đóng</button>
+    <button id="dong-hop" class="dong-dau">Đóng</button>
     <h2 id="tieu-de-du-lieu">Dữ liệu đầu vào</h2>
     <div id="noi-dung-du-lieu"></div>
   </div>
@@ -369,31 +414,49 @@ function kiemTraChiTiet(ds, assignment) {
 <script>
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
+var lichHienTai = null; // {boKey, assignment}
 
 function fmtMs(ms) {
   if (ms === null || ms === undefined) return "-";
   return ms.toFixed(1).replace(".", ",") + " ms";
 }
+function thongKeMien(ds) {
+  var vars = buildVariables(ds);
+  var domains = buildDomains(ds, vars);
+  var dsDoDai = vars.map(function (v) { return domains[v.khoa].length; });
+  var tong = dsDoDai.reduce(function (a, b) { return a + b; }, 0);
+  return { min: Math.min.apply(null, dsDoDai), max: Math.max.apply(null, dsDoDai),
+           tb: (tong / dsDoDai.length).toFixed(1).replace(".", ",") };
+}
 function moTaBo(boKey) {
   var ds = CAC_BO[boKey];
-  var phong = Object.keys(ds.phong).map(function (p) {
-    return p + " (" + sucChua(ds, p) + " chỗ" + (loaiPhong(ds, p) ? ", " + tenLoai(loaiPhong(ds, p)) : "") + ")";
-  }).join(", ");
-  var gv = Object.keys(ds.giang_vien).map(function (ma) {
-    var g = ds.giang_vien[ma];
-    return g.ten + (g.ban.length ? " (bận " + g.ban.map(nhanSlot).join(", ") + ")" : "");
-  }).join("; ");
-  $("thong-tin-bo").innerHTML = "<b>" + ds.ten + "</b><br>Phòng: " + phong + "<br>Giảng viên: " + gv;
+  var soLop = ds.lop ? ds.lop.length : 3;
+  var tk = thongKeMien(ds);
+  $("thong-tin-bo").textContent = soLop + " lớp · " + Object.keys(ds.giang_vien).length +
+    " giảng viên · " + Object.keys(ds.phong).length + " phòng · " + buildVariables(ds).length +
+    " buổi học · Miền giá trị mỗi biến: " + tk.min + "–" + tk.max + " (trung bình " + tk.tb +
+    ") giá trị sau khi lọc C5, C6.";
+}
+function napLoc(boKey) {
+  var ds = CAC_BO[boKey];
+  var html = '<option value="">Tất cả</option>';
+  var lopDs = ds.lop ? ds.lop.map(function (l) { return l.ma; }) : ["L1", "L2", "L3"];
+  lopDs.forEach(function (ma) { html += '<option value="lop:' + ma + '">Lớp ' + ma + "</option>"; });
+  Object.keys(ds.giang_vien).forEach(function (ma) {
+    html += '<option value="gv:' + ma + '">' + ds.giang_vien[ma].ten + "</option>";
+  });
+  $("loc").innerHTML = html;
 }
 function veLich(boKey, assignment) {
   var ds = CAC_BO[boKey];
   var vars = buildVariables(ds);
   var theoKhoa = {};
   vars.forEach(function (v) { theoKhoa[v.khoa] = v; });
-  var o = {}; // slot|phong -> var
+  var o = {};
   Object.keys(assignment).forEach(function (k) {
     o[assignment[k][0] + "|" + assignment[k][1]] = theoKhoa[k];
   });
+  var loc = $("loc").value;
   var phongDs = Object.keys(ds.phong);
   var html = "<table><tr><th>Khung giờ</th>" + phongDs.map(function (p) {
     return "<th>" + p + " (" + sucChua(ds, p) + " chỗ)</th>";
@@ -403,10 +466,13 @@ function veLich(boKey, assignment) {
     phongDs.forEach(function (p) {
       var v = o[slot + "|" + p];
       if (v) {
-        html += '<td class="' + (laSang(slot) ? "sang" : "") + '"><div class="buoi"><b>' + v.hienThi +
-          "</b> - " + v.mon + '<br><span class="gv">' + ds.giang_vien[v.gv].ten + " &middot; " + v.sv + " SV</span></div></td>";
+        var khop = !loc || (loc === "lop:" + v.ma) || (loc === "gv:" + v.gv);
+        var soBuoi = parseInt(v.khoa.split("|")[1], 10) + 1;
+        html += '<td class="co-buoi' + (khop ? "" : " mo") + '"><div class="buoi"><b>' + v.hienThi +
+          " · Buổi " + soBuoi + "</b>" + v.mon + "<br>" + ds.giang_vien[v.gv].ten +
+          " · " + v.sv + " SV</div></td>";
       } else {
-        html += '<td class="trong">-</td>';
+        html += '<td class="' + (laSang(slot) ? "sang-trong" : "chieu-trong") + '"><div class="trong">—</div></td>';
       }
     });
     html += "</tr>";
@@ -415,38 +481,56 @@ function veLich(boKey, assignment) {
 }
 function veKiemTra(boKey, assignment) {
   var rows = kiemTraChiTiet(CAC_BO[boKey], assignment);
-  var html = "<table><tr><th>Mã</th><th>Ràng buộc</th><th>Số vi phạm</th><th>Chi tiết</th><th>Kết luận</th></tr>";
+  var html = '<ul class="danh-sach-kiem-tra">';
   rows.forEach(function (r) {
-    html += "<tr><td class='so'>" + r.ma + "</td><td>" + r.ten + "</td><td class='so'>" + r.so +
-      "</td><td>" + r.chiTiet + "</td><td class='so " + (r.so === 0 ? "ok" : "loi") + "'>" +
-      (r.so === 0 ? "Đạt" : "Vi phạm") + "</td></tr>";
+    html += "<li>" + (r.so === 0 ? '<span class="dau-tich">✓</span>' : '<span class="dau-x">✗</span>') +
+      "<b>" + r.ma + ": " + r.ten + '</b> <span class="chi-tiet">(' + r.chiTiet + ")</span></li>";
   });
-  $("kiem-tra").innerHTML = html + "</table>";
+  $("kiem-tra").innerHTML = html + "</ul>";
+}
+function veTheChiSo(ttKey, r) {
+  var trangThai, lopTt;
+  if (r.ok) { trangThai = "Hợp lệ (0 vi phạm)"; lopTt = "ok"; }
+  else if (r.vuot) { trangThai = "Vượt giới hạn nút"; lopTt = "loi"; }
+  else { trangThai = "Không có lịch"; lopTt = "loi"; }
+  var nhanNut = ttKey === "minconf" ? "Số bước lặp" : "Số nút duyệt";
+  var giaTriNut = r.nodes === null ? "—" : r.nodes.toLocaleString("vi-VN");
+  var phanTram = r.tong ? (100 * r.diem / r.tong).toFixed(1).replace(".", ",") : "0";
+  var the = [
+    ["Trạng thái nghiệm", trangThai, lopTt],
+    ["Thời gian chạy", fmtMs(r.ms), ""],
+    [nhanNut, giaTriNut, ""],
+    ["Điểm ràng buộc mềm (S)", r.ok ? r.diem + " / " + r.tong + " buổi sáng (" + phanTram + "%)" : "—", ""],
+    ["Đã xếp", (r.ok ? r.tong : 0) + " / " + r.tong + " buổi", ""]
+  ];
+  $("the-chi-so").innerHTML = the.map(function (t) {
+    return '<div class="the"><div class="nhan">' + t[0] + '</div><div class="gia-tri ' + t[2] + '">' + t[1] + "</div></div>";
+  }).join("");
+  $("the-chi-so").style.display = "flex";
 }
 function chayMot() {
   var boKey = $("bo").value, ttKey = $("tt").value;
-  $("trang-thai").textContent = "Đang chạy...";
+  $("trang-thai").textContent = "Đang xếp lịch...";
   setTimeout(function () {
     var r = giai(boKey, ttKey);
-    $("trang-thai").textContent = "";
-    var html = "Thuật toán: <b>" + TEN_TT[ttKey] + "</b> &middot; Bộ dữ liệu: <b>" + CAC_BO[boKey].ten + "</b><br>";
+    var moTa = TEN_TT[ttKey] + " trên " + CAC_BO[boKey].ten + ": ";
+    if (r.ok) moTa += "Hợp lệ (0 vi phạm) · Thời gian " + fmtMs(r.ms) + " · Điểm buổi sáng " + r.diem + "/" + r.tong + ".";
+    else if (r.vuot) moTa += "Vượt giới hạn 300.000 nút duyệt, không tìm được lịch · Thời gian " + fmtMs(r.ms) + ".";
+    else moTa += "Không tìm được lịch · Thời gian " + fmtMs(r.ms) + ".";
+    if (r.tinhSan) moTa += " (Kết quả bộ giải CP-SAT tính sẵn từ chương trình Python, thời gian theo báo cáo.)";
+    $("trang-thai").textContent = moTa;
+    veTheChiSo(ttKey, r);
     if (r.ok) {
-      html += 'Kết quả: <span class="ok">Tìm được lịch hợp lệ</span> &middot; Điểm S (buổi sáng): <b>' +
-        r.diem + "/" + r.tong + "</b><br>";
-    } else if (r.vuot) {
-      html += 'Kết quả: <span class="loi">Vượt giới hạn 300.000 nút, không tìm được lịch</span><br>';
+      lichHienTai = { boKey: boKey, assignment: r.assignment };
+      napLoc(boKey);
+      veLich(boKey, r.assignment);
+      veKiemTra(boKey, r.assignment);
+      $("panel-lich").style.display = "block";
+      $("panel-kiem-tra").style.display = "block";
     } else {
-      html += 'Kết quả: <span class="loi">Không tìm được lịch</span><br>';
-    }
-    if (ttKey === "minconf") html += "Số bước sửa xung đột: <b>" + r.nodes + "</b> (khởi động lại " + r.backtracks + " lần)<br>";
-    else if (r.nodes !== null) html += "Số nút đã duyệt: <b>" + r.nodes.toLocaleString("vi-VN") + "</b> &middot; Số lần quay lui: " + r.backtracks + "<br>";
-    html += "Thời gian: <b>" + fmtMs(r.ms) + "</b>" +
-      (r.tinhSan ? " (kết quả bộ giải CP-SAT (OR-Tools) tính sẵn từ chương trình Python, thời gian theo báo cáo)" : " (đo trực tiếp trên trình duyệt)");
-    $("ket-qua").innerHTML = html;
-    if (r.ok) { veLich(boKey, r.assignment); veKiemTra(boKey, r.assignment); }
-    else {
-      $("lich").innerHTML = '<p class="ghi-chu">Không có lịch để hiển thị.</p>';
-      $("kiem-tra").innerHTML = '<p class="ghi-chu">Không có lịch để kiểm tra.</p>';
+      lichHienTai = null;
+      $("panel-lich").style.display = "none";
+      $("panel-kiem-tra").style.display = "none";
     }
   }, 30);
 }
@@ -454,51 +538,71 @@ function soSanh() {
   var boKey = $("bo").value;
   $("trang-thai").textContent = "Đang chạy cả 4 thuật toán...";
   setTimeout(function () {
-    var html = "<table><tr><th>Thuật toán</th><th>Kết quả</th><th>Điểm S</th><th>Nút / bước</th><th>Thời gian</th></tr>";
+    $("tieu-de-so-sanh").textContent = "So sánh 4 thuật toán - " + CAC_BO[boKey].ten;
+    var html = "<table><tr><th>Thuật toán</th><th>Trạng thái</th><th>Thời gian chạy</th>" +
+      "<th>Nút duyệt / Bước lặp</th><th>Vi phạm ràng buộc cứng</th><th>Buổi sáng (S)</th></tr>";
     ["thuan", "mrvfc", "minconf", "cpsat"].forEach(function (ttKey) {
       var r = giai(boKey, ttKey);
-      html += "<tr><td>" + TEN_TT[ttKey] + (r.tinhSan ? " *" : "") + "</td><td class='so " +
-        (r.ok ? "ok" : "loi") + "'>" + (r.ok ? "Có lịch" : (r.vuot ? "Vượt 300.000 nút" : "Không có lịch")) +
-        "</td><td class='so'>" + (r.ok ? r.diem + "/" + r.tong : "-") + "</td><td class='so'>" +
-        (r.nodes === null ? "-" : r.nodes.toLocaleString("vi-VN")) + "</td><td class='so'>" + fmtMs(r.ms) + "</td></tr>";
+      var trangThai, viPham = "—";
+      if (r.ok) {
+        trangThai = ttKey === "cpsat" ? "Tối ưu" : "Hợp lệ (0 vi phạm)";
+        viPham = kiemTraChiTiet(CAC_BO[boKey], r.assignment)
+          .reduce(function (a, x) { return a + x.so; }, 0);
+      } else {
+        trangThai = r.vuot ? "Vượt giới hạn nút" : "Không có lịch";
+      }
+      html += "<tr><td>" + TEN_TT[ttKey] + (r.tinhSan ? " *" : "") + "</td><td>" + trangThai +
+        "</td><td>" + fmtMs(r.ms) + "</td><td>" +
+        (r.nodes === null ? "—" : r.nodes.toLocaleString("vi-VN")) + "</td><td>" + viPham +
+        "</td><td>" + (r.ok ? r.diem + " / " + r.tong : "0 / " + r.tong) + "</td></tr>";
     });
-    html += "</table><p class='ghi-chu'>* Bộ giải CP-SAT: kết quả tính sẵn từ OR-Tools (Python), thời gian theo báo cáo. " +
+    html += "</table><p class='ghi-chu'>Nhận xét: Quay lui thuần duyệt theo thứ tự cố định nên số nút tăng rất nhanh khi dữ liệu lớn. " +
+      "Quay lui + MRV + Kiểm tra trước cắt tỉa sớm nên giảm số nút duyệt nhiều lần. Min-Conflicts chạy nhanh nhưng chỉ tối ưu số xung đột, " +
+      "không tối ưu ca sáng. Bộ giải CP-SAT vừa nhanh vừa đạt điểm ca sáng S cao nhất vì tối ưu trực tiếp hàm mục tiêu.</p>" +
+      "<p class='ghi-chu'>* Bộ giải CP-SAT: kết quả tính sẵn từ OR-Tools (Python), thời gian theo báo cáo. " +
       "Ba thuật toán còn lại chạy thật trên trình duyệt nên thời gian có thể lệch nhẹ so với báo cáo.</p>";
     $("bang-so-sanh").innerHTML = html;
-    $("trang-thai").textContent = "";
+    $("panel-so-sanh").style.display = "block";
+    $("trang-thai").textContent = "Đã chạy xong 4 thuật toán trên " + CAC_BO[boKey].ten +
+      ". Bấm Xếp lịch để xem thời khóa biểu chi tiết của từng thuật toán.";
   }, 30);
 }
 $("bo").addEventListener("change", function () { moTaBo($("bo").value); });
 $("chay").addEventListener("click", chayMot);
 $("sosanh").addEventListener("click", soSanh);
+$("loc").addEventListener("change", function () {
+  if (lichHienTai) veLich(lichHienTai.boKey, lichHienTai.assignment);
+});
 
 function xemDuLieu() {
   var ds = CAC_BO[$("bo").value];
   $("tieu-de-du-lieu").textContent = "Dữ liệu đầu vào - " + ds.ten;
-  var html = "<h3>Phòng học</h3><table><tr><th>Phòng</th><th>Sức chứa</th><th>Loại phòng</th></tr>";
+  var html = '<p class="ghi-chu">Tổng số biến (buổi học) cần xếp: ' + buildVariables(ds).length +
+    ". Miền giá trị của mỗi biến đã loại sẵn các phòng không đủ sức chứa hoặc sai loại phòng (C5) và các khung giờ giảng viên bận (C6).</p>";
+  html += "<h3>Phòng học</h3><table><tr><th>Phòng</th><th>Sức chứa</th><th>Loại phòng</th></tr>";
   Object.keys(ds.phong).forEach(function (phong) {
-    html += "<tr><td class='so'>" + phong + "</td><td class='so'>" + sucChua(ds, phong) + " chỗ</td><td class='so'>" +
-      (tenLoai(loaiPhong(ds, phong)) || "-") + "</td></tr>";
+    html += "<tr><td>" + phong + "</td><td>" + sucChua(ds, phong) + " chỗ</td><td>" +
+      (tenLoai(loaiPhong(ds, phong)) || "—") + "</td></tr>";
   });
   html += "</table><h3>Giảng viên và khung giờ bận (ràng buộc C6)</h3>" +
     "<table><tr><th>Mã GV</th><th>Họ tên</th><th>Khung giờ bận</th></tr>";
   Object.keys(ds.giang_vien).forEach(function (ma) {
     var g = ds.giang_vien[ma];
-    html += "<tr><td class='so'>" + ma + "</td><td>" + g.ten + "</td><td>" +
-      (g.ban.length ? g.ban.map(nhanSlot).join(", ") : "-") + "</td></tr>";
+    html += "<tr><td>" + ma + "</td><td>" + g.ten + "</td><td>" +
+      (g.ban.length ? g.ban.map(nhanSlot).join(", ") : "—") + "</td></tr>";
   });
   if (ds.buoi) {
     html += "</table><h3>Buổi học cần xếp</h3><table><tr><th>Mã buổi</th><th>Lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th><th>Loại phòng cần</th></tr>";
     ds.buoi.forEach(function (b) {
-      html += "<tr><td class='so'>" + b.ma + "</td><td class='so'>" + b.lop + "</td><td>" + b.mon +
-        "</td><td class='so'>" + b.sv + "</td><td>" + b.gv + " - " + ds.giang_vien[b.gv].ten +
-        "</td><td class='so'>" + (tenLoai(b.loai) || "-") + "</td></tr>";
+      html += "<tr><td>" + b.ma + "</td><td>" + b.lop + "</td><td>" + b.mon +
+        "</td><td>" + b.sv + "</td><td>" + b.gv + " - " + ds.giang_vien[b.gv].ten +
+        "</td><td>" + (tenLoai(b.loai) || "—") + "</td></tr>";
     });
   } else {
     html += "</table><h3>Lớp học phần (mỗi lớp học " + ds.buoi_moi_lop + " buổi)</h3>" +
       "<table><tr><th>Mã lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th></tr>";
     ds.lop.forEach(function (lop) {
-      html += "<tr><td class='so'>" + lop.ma + "</td><td>" + lop.mon + "</td><td class='so'>" + lop.sv +
+      html += "<tr><td>" + lop.ma + "</td><td>" + lop.mon + "</td><td>" + lop.sv +
         "</td><td>" + lop.gv + " - " + ds.giang_vien[lop.gv].ten + "</td></tr>";
     });
   }
