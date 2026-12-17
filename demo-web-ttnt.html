@@ -5,62 +5,101 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xếp thời khóa biểu bằng bài toán thỏa mãn ràng buộc (CSP) - Nhóm 7 IT6094</title>
 <style>
+  :root { --ink: #17243b; --muted: #64748b; --blue: #2563eb; --blue-dark: #173b74; --line: #e2e8f0; --surface: #fff; --page: #f3f6fb; --green: #15803d; --red: #b42335; }
   * { box-sizing: border-box; }
-  body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #f5f5f5; color: #222; font-size: 14px; }
-  .dau-trang { background: #1f4e79; color: #fff; padding: 18px 0 16px; }
-  .dau-trang .trong { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-  .dau-trang h1 { font-size: 21px; margin: 0 0 6px; }
-  .dau-trang p { margin: 0; color: #d9e6f2; font-size: 13px; line-height: 1.5; }
-  .trang { max-width: 1180px; margin: 0 auto; padding: 18px 20px 10px; }
-  .panel { background: #fff; border: 1px solid #ccc; padding: 16px 20px; margin-bottom: 16px; }
-  .panel h2 { font-size: 16px; color: #1f4e79; margin: 0 0 10px; }
-  .hai-cot { display: flex; gap: 36px; flex-wrap: wrap; }
-  .cot { flex: 1 1 320px; }
-  .cot label { display: block; font-weight: bold; margin-bottom: 6px; }
-  .cot select { width: 100%; padding: 7px; font-size: 14px; background: #f2f2f2; border: 1px solid #999; }
-  .thong-tin-nho { color: #666; font-size: 13px; line-height: 1.55; margin-top: 8px; }
-  .hang-nut { margin-top: 16px; }
-  button { padding: 8px 22px; font-size: 14px; cursor: pointer; border: 1px solid #1f4e79; background: #fff; color: #1f4e79; margin-right: 12px; }
-  button.chinh { background: #2e75b6; border-color: #2e75b6; color: #fff; font-weight: bold; }
-  button.nhe { background: #eaf1f8; }
-  button:hover { opacity: .88; }
-  #trang-thai { margin-top: 14px; font-size: 13px; }
-  .the-chi-so { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
-  .the { flex: 1 1 160px; background: #fff; border: 1px solid #ccc; padding: 10px 14px; }
-  .the .nhan { color: #666; font-size: 13px; margin-bottom: 4px; }
-  .the .gia-tri { font-size: 17px; font-weight: bold; color: #1f4e79; }
-  .the .gia-tri.ok { color: #1e7a1e; }
-  .the .gia-tri.loi { color: #b00020; }
-  .ghi-chu { color: #666; font-size: 13px; line-height: 1.6; }
+  body { font-family: Inter, "Segoe UI", Arial, sans-serif; margin: 0; background: var(--page); color: var(--ink); font-size: 14px; }
+  .dau-trang { background: radial-gradient(ellipse at 85% 0%, #3979c5 0, transparent 40%), linear-gradient(120deg, #102c55, #1d4d86); color: #fff; padding: 30px 0 28px; }
+  .dau-trang .trong { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+  .dau-trang h1 { font-size: clamp(22px, 3vw, 30px); letter-spacing: -.4px; margin: 0 0 9px; }
+  .dau-trang p { max-width: 900px; margin: 0; color: #d8e7fb; font-size: 14px; line-height: 1.65; }
+  .trang { max-width: 1180px; margin: 0 auto; padding: 24px 24px 12px; }
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(24, 49, 83, .045); }
+  .panel h2 { font-size: 18px; color: var(--blue-dark); margin: 0 0 14px; }
+  .hai-cot { display: flex; gap: 24px; flex-wrap: wrap; }
+  .cot { flex: 1 1 300px; }
+  .cot label, .field label { display: block; font-weight: 650; margin-bottom: 7px; color: #263650; }
+  .cot select, .field input, .field select, .loc select { width: 100%; padding: 10px 11px; font-size: 14px; color: var(--ink); background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+  select:focus, input:focus { outline: 3px solid rgba(37, 99, 235, .15); border-color: var(--blue); }
+  .thong-tin-nho { color: var(--muted); font-size: 13px; line-height: 1.55; margin-top: 8px; }
+  .hang-nut { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+  button { padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #23456f; margin: 0; transition: background .15s, transform .15s, box-shadow .15s; }
+  button.chinh { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.nhe { background: #eff6ff; border-color: #dbeafe; }
+  button:hover { transform: translateY(-1px); box-shadow: 0 3px 9px rgba(37, 99, 235, .12); }
+  button:disabled { cursor: not-allowed; opacity: .58; transform: none; box-shadow: none; }
+  button:focus-visible { outline: 3px solid rgba(37, 99, 235, .3); outline-offset: 2px; }
+  #trang-thai { margin-top: 15px; font-size: 13px; color: #475569; line-height: 1.6; }
+  .the-chi-so { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+  .the { flex: 1 1 160px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; box-shadow: 0 3px 12px rgba(24, 49, 83, .04); }
+  .the .nhan { color: var(--muted); font-size: 12px; margin-bottom: 7px; }
+  .the .gia-tri { font-size: 17px; font-weight: 700; color: var(--blue-dark); }
+  .the .gia-tri.ok { color: var(--green); }
+  .the .gia-tri.loi { color: var(--red); }
+  .ghi-chu { color: var(--muted); font-size: 13px; line-height: 1.65; }
+  .loi-bieu-mau { color: var(--red); font-size: 13px; line-height: 1.55; margin: 8px 0 0; }
   .danh-sach-kiem-tra { list-style: none; margin: 8px 0 0; padding: 0; }
-  .danh-sach-kiem-tra li { padding: 7px 0; border-bottom: 1px dotted #bbb; }
-  .dau-tich { color: #1e7a1e; font-weight: bold; margin-right: 6px; }
-  .dau-x { color: #b00020; font-weight: bold; margin-right: 6px; }
-  .chi-tiet { color: #666; }
-  .dau-lich { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-  .loc select { padding: 5px; font-size: 14px; background: #f2f2f2; border: 1px solid #999; }
-  .chu-thich { font-size: 13px; color: #444; margin: 4px 0 10px; }
-  .o-mau { display: inline-block; width: 13px; height: 13px; border: 1px solid #bbb; vertical-align: -2px; margin: 0 5px 0 14px; }
+  .danh-sach-kiem-tra li { padding: 9px 0; border-bottom: 1px solid #eef2f7; }
+  .dau-tich { color: var(--green); font-weight: bold; margin-right: 7px; }
+  .dau-x { color: var(--red); font-weight: bold; margin-right: 7px; }
+  .chi-tiet { color: var(--muted); }
+  .dau-lich { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .loc { display: flex; align-items: center; gap: 8px; }
+  .loc select { width: auto; min-width: 170px; padding: 8px; }
+  .chu-thich { font-size: 13px; color: #475569; margin: 8px 0 13px; }
+  .o-mau { display: inline-block; width: 13px; height: 13px; border: 1px solid #d5deea; border-radius: 3px; vertical-align: -2px; margin: 0 5px 0 14px; }
   .o-mau:first-child { margin-left: 0; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th, td { border: 1px solid #bbb; padding: 7px 9px; vertical-align: top; text-align: left; }
-  th { background: #1f4e79; color: #fff; }
-  td.gio { font-weight: bold; background: #eaf1f8; white-space: nowrap; width: 125px; }
-  td.co-buoi { background: #eaf1f8; }
-  td.sang-trong { background: #fff8e6; }
-  td.chieu-trong { background: #f7f7f7; }
-  td.mo { opacity: .25; }
-  .buoi b { display: block; margin-bottom: 2px; }
-  .trong { color: #999; text-align: center; }
+  table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+  th, td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 9px 10px; vertical-align: top; text-align: left; }
+  tr:last-child td { border-bottom: 0; }
+  th:last-child, td:last-child { border-right: 0; }
+  th { background: #edf4ff; color: #24466f; font-weight: 700; }
+  td.gio { font-weight: 650; background: #f0f6ff; white-space: nowrap; width: 125px; }
+  td.co-buoi { background: #f3f8ff; }
+  td.sang-trong { background: #fffbeb; }
+  td.chieu-trong { background: #f8fafc; }
+  td.mo { opacity: .28; }
+  .buoi b { display: block; margin-bottom: 4px; color: #23456f; }
+  .trong { color: #94a3b8; text-align: center; }
   td.so { text-align: left; }
-  .ok { color: #1e7a1e; font-weight: bold; }
-  .loi { color: #b00020; font-weight: bold; }
-  .chan-trang { text-align: center; color: #666; font-size: 13px; padding: 14px 20px 26px; line-height: 1.6; }
-  .nen-mo { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,.5); z-index: 10; overflow-y: auto; }
-  .hop-thoai { background: #fff; max-width: 860px; margin: 34px auto; padding: 20px 26px 24px; border: 1px solid #999; }
-  .hop-thoai h2 { font-size: 17px; color: #1f4e79; margin: 0 90px 10px 0; }
-  .hop-thoai h3 { font-size: 15px; color: #1f4e79; margin: 18px 0 7px; }
-  .dong-dau { float: right; margin-right: 0; padding: 6px 20px; }
+  .ok { color: var(--green); font-weight: bold; }
+  .loi { color: var(--red); font-weight: bold; }
+  .chan-trang { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 20px 28px; line-height: 1.6; }
+  .nen-mo { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: rgba(13, 27, 49, .58); z-index: 10; overflow-y: auto; padding: 16px; }
+  .hop-thoai { background: #fff; max-width: 860px; margin: 34px auto; padding: 22px 26px 26px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 20px 60px rgba(0, 0, 0, .2); }
+  .hop-thoai h2 { font-size: 18px; color: var(--blue-dark); margin: 0 90px 12px 0; }
+  .hop-thoai h3 { font-size: 15px; color: var(--blue-dark); margin: 20px 0 9px; }
+  .dong-dau { float: right; margin-right: 0; padding: 7px 14px; }
+  .panel-quan-ly { border-top: 4px solid #4f8be8; }
+  .panel-may-chu { border-left: 4px solid #16a34a; }
+  .panel-may-chu h2 { margin-bottom: 8px; }
+  .panel-may-chu p { margin: 0 0 10px; }
+  .hang-ket-noi { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+  .hang-ket-noi .field { flex: 1 1 280px; }
+  .hang-ket-noi button { margin-bottom: 0; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .field { min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field input, .field select { min-height: 41px; }
+  .field select[multiple] { min-height: 126px; }
+  .field small { display: block; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+  .form-section { padding-top: 16px; margin-top: 15px; border-top: 1px solid var(--line); }
+  .form-section h3 { color: var(--blue-dark); font-size: 15px; margin: 0 0 13px; }
+  .slots-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .slot-check { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 7px; color: #475569; }
+  .slot-check input { accent-color: var(--blue); }
+  .list-actions { white-space: nowrap; }
+  .list-actions button { padding: 5px 9px; font-size: 12px; }
+  .nut-xoa { color: var(--red); border-color: #f0c5ca; background: #fff8f8; }
+  @media (max-width: 640px) {
+    .dau-trang { padding: 24px 0; }
+    .dau-trang .trong, .trang { padding-left: 16px; padding-right: 16px; }
+    .panel { padding: 18px 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .field.full { grid-column: auto; }
+    .slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #lich, #bang-so-sanh, #noi-dung-du-lieu, #danh-sach-tuy-chinh { overflow-x: auto; }
+    .loc { align-items: flex-start; flex-direction: column; }
+  }
 </style>
 </head>
 <body>
@@ -72,6 +111,25 @@
 </div>
 
 <div class="trang">
+  <div class="panel panel-may-chu" id="panel-may-chu" style="display:none">
+    <h2>Chia sẻ dữ liệu qua máy chủ</h2>
+    <p id="may-chu-trang-thai" class="ghi-chu" aria-live="polite"></p>
+    <form id="form-ma-truy-cap" style="display:none">
+      <div class="hang-ket-noi">
+        <div class="field">
+          <label for="ma-truy-cap">Mã truy cập do người quản lý máy chủ cung cấp</label>
+          <input id="ma-truy-cap" type="password" maxlength="256" autocomplete="current-password" required>
+        </div>
+        <button class="chinh" type="submit">Kết nối</button>
+      </div>
+    </form>
+    <button id="tai-lai-may-chu" type="button" class="nhe" style="display:none">Tải dữ liệu mới nhất để tiếp tục</button>
+    <p id="trang-thai-ban-nhap" class="ghi-chu" aria-live="polite" style="display:none"></p>
+    <button id="nhap-json-may-chu" type="button" class="nhe" style="display:none">Nhập bản sao lưu cũ</button>
+    <p id="huong-dan-chuyen-du-lieu" class="thong-tin-nho" style="display:none">Chỉ dùng nếu bạn đã có bản sao lưu từ lần sử dụng trước. Chọn tệp để đưa dữ liệu vào bản nháp, kiểm tra lại rồi bấm “Lưu thay đổi lên máy chủ”.</p>
+  </div>
+  <input id="tep-du-lieu-json" type="file" accept=".csv,.json,text/csv,application/json" style="display:none">
+
   <div class="panel">
     <div class="hai-cot">
       <div class="cot">
@@ -98,8 +156,73 @@
       <button id="chay" class="chinh">Xếp lịch</button>
       <button id="sosanh" class="nhe">So sánh cả 4 thuật toán</button>
       <button id="xem-du-lieu">Xem dữ liệu đầu vào</button>
+      <button id="tao-du-lieu">+ Tạo bộ dữ liệu riêng</button>
     </div>
     <div id="trang-thai">Chưa xếp lịch. Chọn bộ dữ liệu và thuật toán rồi bấm Xếp lịch.</div>
+  </div>
+
+  <div class="panel panel-quan-ly" id="panel-quan-ly" style="display:none">
+    <h2>Nhập dữ liệu thời khóa biểu</h2>
+    <p class="ghi-chu" style="margin-top:-6px">Thêm lớp học phần, giảng viên và phòng để bộ giải đưa vào bài toán CSP. <span id="pham-vi-luu-tru">Dữ liệu riêng được lưu trên trình duyệt này.</span></p>
+    <div class="form-grid">
+      <div class="field">
+        <label for="ten-bo-rieng">Tên bộ dữ liệu</label>
+        <input id="ten-bo-rieng" maxlength="80" placeholder="Ví dụ: Thời khóa biểu học kỳ 1">
+      </div>
+      <div class="field">
+        <label for="so-buoi-mac-dinh">Số buổi mỗi lớp (mặc định)</label>
+        <input id="so-buoi-mac-dinh" type="number" min="1" max="10" value="2">
+      </div>
+    </div>
+    <div class="form-section">
+      <h3>Thêm giảng viên</h3>
+      <form id="form-giang-vien">
+        <div class="form-grid">
+          <div class="field"><label for="gv-ma">Mã giảng viên</label><input id="gv-ma" maxlength="20" required placeholder="GV06"></div>
+          <div class="field"><label for="gv-ten">Họ tên</label><input id="gv-ten" maxlength="80" required placeholder="Nguyễn Văn A"></div>
+          <div class="field full"><label>Khung giờ bận (không xếp vào)</label><div id="gv-ban" class="slots-grid"></div></div>
+          <div class="field full"><button class="chinh" type="submit">Thêm giảng viên</button></div>
+        </div>
+      </form>
+      <p id="loi-form-giang-vien" class="loi-bieu-mau" role="alert" aria-live="assertive" style="display:none"></p>
+    </div>
+    <div class="form-section">
+      <h3>Thêm phòng học</h3>
+      <form id="form-phong">
+        <div class="form-grid">
+          <div class="field"><label for="phong-ma">Mã phòng</label><input id="phong-ma" maxlength="20" required placeholder="P401"></div>
+          <div class="field"><label for="phong-suc-chua">Sức chứa</label><input id="phong-suc-chua" type="number" min="1" max="1000" required placeholder="50"></div>
+          <div class="field"><label for="phong-loai">Loại phòng</label><select id="phong-loai"><option value="">Dùng cho mọi loại</option><option value="LT">Lý thuyết</option><option value="TH">Thực hành</option></select></div>
+          <div class="field" style="align-self:end"><button class="chinh" type="submit">Thêm phòng</button></div>
+        </div>
+      </form>
+      <p id="loi-form-phong" class="loi-bieu-mau" role="alert" aria-live="assertive" style="display:none"></p>
+    </div>
+    <div class="form-section">
+      <h3>Thêm lớp học phần</h3>
+      <form id="form-lop">
+        <div class="form-grid">
+          <div class="field"><label for="lop-ma">Mã lớp</label><input id="lop-ma" maxlength="20" required placeholder="L13"></div>
+          <div class="field"><label for="lop-mon">Tên môn học</label><input id="lop-mon" maxlength="100" required placeholder="Cơ sở dữ liệu"></div>
+          <div class="field"><label for="lop-sv">Sĩ số</label><input id="lop-sv" type="number" min="1" max="1000" required placeholder="40"></div>
+          <div class="field"><label for="lop-gv">Giảng viên</label><select id="lop-gv" required></select></div>
+          <div class="field"><label for="lop-so-buoi">Số buổi cần xếp</label><input id="lop-so-buoi" type="number" min="1" max="10" placeholder="Theo mặc định"></div>
+          <div class="field"><label for="lop-loai">Loại phòng cần</label><select id="lop-loai"><option value="">Không yêu cầu</option><option value="LT">Lý thuyết</option><option value="TH">Thực hành</option></select></div>
+          <div class="field full"><button class="chinh" type="submit">Thêm lớp học phần</button></div>
+        </div>
+      </form>
+      <p id="loi-form-lop" class="loi-bieu-mau" role="alert" aria-live="assertive" style="display:none"></p>
+    </div>
+    <div class="form-section">
+      <h3>Dữ liệu đã nhập</h3>
+      <div id="danh-sach-tuy-chinh"></div>
+      <div class="hang-nut">
+        <button id="luu-ban-nhap" type="button" class="chinh" style="display:none">Lưu thay đổi lên máy chủ</button>
+        <button id="xuat-json" type="button" class="nhe">Tải bảng dữ liệu để xem bằng Excel</button>
+        <button id="nhap-json-cuc-bo" type="button" class="nhe">Khôi phục dữ liệu từ tệp</button>
+        <button id="xoa-bo-rieng" type="button" class="nut-xoa">Xóa bộ dữ liệu riêng</button>
+      </div>
+    </div>
   </div>
 
   <div id="the-chi-so" class="the-chi-so" style="display:none"></div>
@@ -158,6 +281,11 @@ function laSang(slot) { return slot.endsWith("S") || slot.endsWith("-1"); }
 function sucChua(ds, phong) { var t = ds.phong[phong]; return (typeof t === "object") ? t.suc_chua : t; }
 function loaiPhong(ds, phong) { var t = ds.phong[phong]; return (typeof t === "object") ? (t.loai || null) : null; }
 function tenLoai(loai) { return loai === "LT" ? "Lý thuyết" : (loai === "TH" ? "Thực hành" : loai); }
+function escHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (char) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+  });
+}
 function nhanSlot(slot) {
   var ngay = "Thứ " + slot[1];
   if (slot.indexOf("-") >= 0) return ngay + " - Ca " + slot.split("-")[1] + (laSang(slot) ? " (sáng)" : " (chiều)");
@@ -173,8 +301,9 @@ function buildVariables(ds) {
     });
   } else {
     ds.lop.forEach(function (lop) {
-      for (var s = 0; s < ds.buoi_moi_lop; s++) {
-        vars.push({ khoa: lop.ma + "|" + s, ma: lop.ma, mon: lop.mon, gv: lop.gv, sv: lop.sv, loai: null, hienThi: lop.ma });
+      var soBuoi = lop.so_buoi || ds.buoi_moi_lop;
+      for (var s = 0; s < soBuoi; s++) {
+        vars.push({ khoa: lop.ma + "|" + s, ma: lop.ma, mon: lop.mon, gv: lop.gv, sv: lop.sv, loai: lop.loai || null, hienThi: lop.ma });
       }
     });
   }
@@ -370,6 +499,21 @@ function giaiMinConflicts(ds) {
 
 function giai(boKey, ttKey) {
   var ds = CAC_BO[boKey];
+  if (ttKey === "cpsat" && boKey === "tuy_chinh") {
+    return { ok: false, vuot: false, assignment: {}, nodes: null, backtracks: null,
+             ms: 0, diem: 0, tong: buildVariables(ds).length,
+             khongHoTro: true,
+             loi: "CP-SAT chỉ có kết quả tính sẵn cho các bộ dữ liệu mẫu. Hãy chọn một thuật toán chạy trực tiếp trên trình duyệt." };
+  }
+  var vars = buildVariables(ds);
+  var domains = buildDomains(ds, vars);
+  var bienKhongCoMien = vars.filter(function (v) { return domains[v.khoa].length === 0; });
+  if (bienKhongCoMien.length) {
+    return { ok: false, vuot: false, assignment: {}, nodes: 0, backtracks: 0,
+             ms: 0, diem: 0, tong: vars.length,
+             loi: "Không có khung giờ/phòng phù hợp cho " + bienKhongCoMien.map(function (v) { return v.ma; }).join(", ") +
+             ". Hãy kiểm tra sĩ số, loại phòng và giờ bận của giảng viên." };
+  }
   if (ttKey === "thuan") return giaiBacktracking(ds, false, false);
   if (ttKey === "mrvfc") return giaiBacktracking(ds, true, true);
   if (ttKey === "minconf") return giaiMinConflicts(ds);
@@ -415,7 +559,61 @@ function kiemTraChiTiet(ds, assignment) {
 "use strict";
 var $ = function (id) { return document.getElementById(id); };
 var lichHienTai = null; // {boKey, assignment}
-
+var CUSTOM_STORAGE_KEY = "csp-thoi-khoa-bieu-custom-v1";
+var API_STORAGE_PATH = "/api/dataset";
+var API_DRAFT_KEY = "csp-thoi-khoa-bieu-server-draft-v1";
+var apiExpected = window.location.protocol === "http:" || window.location.protocol === "https:";
+var apiConnected = false;
+var apiHasDataset = false;
+var apiRevision = 0;
+var apiDraftBaseRevision = null;
+var apiDraftDirty = false;
+var apiDraftData = null;
+var apiPendingDelete = false;
+var apiDraftStorageFailed = false;
+var apiDraftCleanupFailed = false;
+var apiCacheStorageFailed = false;
+var apiToken = "";
+var apiWritesPending = 0;
+var apiConflictBlocked = false;
+var apiPollTimer = null;
+var loiNapDuLieuRieng = "";
+var loiNapBanNhap = "";
+if (apiExpected) {
+  try { apiToken = sessionStorage.getItem("csp-api-access-token") || ""; }
+  catch (error) { apiToken = ""; }
+}
+try {
+  var duLieuDaLuu = localStorage.getItem(CUSTOM_STORAGE_KEY);
+  if (duLieuDaLuu) {
+    var boDaLuu = JSON.parse(duLieuDaLuu);
+    if (laDuLieuRiengHopLe(boDaLuu)) {
+      CAC_BO.tuy_chinh = boDaLuu;
+    } else {
+      loiNapDuLieuRieng = "Dữ liệu riêng đã lưu không đúng định dạng và không thể tải.";
+    }
+  }
+} catch (error) {
+  loiNapDuLieuRieng = "Không thể đọc dữ liệu đã lưu trên trình duyệt.";
+}
+if (apiExpected) {
+  try {
+    var duLieuBanNhapLuu = localStorage.getItem(API_DRAFT_KEY);
+    if (duLieuBanNhapLuu) {
+      var banNhapLuu = JSON.parse(duLieuBanNhapLuu);
+      if (!Number.isInteger(banNhapLuu.baseRevision) || banNhapLuu.baseRevision < 0 ||
+          (banNhapLuu.delete !== true && !laDuLieuRiengHopLe(banNhapLuu.dataset))) {
+        throw new Error("Bản nháp không đúng định dạng.");
+      }
+      apiDraftBaseRevision = banNhapLuu.baseRevision;
+      apiPendingDelete = banNhapLuu.delete === true;
+      apiDraftData = apiPendingDelete ? null : banNhapLuu.dataset;
+      apiDraftDirty = true;
+    }
+  } catch (error) {
+    loiNapBanNhap = "Không thể khôi phục bản nháp chưa lưu. Hãy tải bản sao lưu nếu cần giữ lại dữ liệu.";
+  }
+}
 function fmtMs(ms) {
   if (ms === null || ms === undefined) return "-";
   return ms.toFixed(1).replace(".", ",") + " ms";
@@ -424,6 +622,7 @@ function thongKeMien(ds) {
   var vars = buildVariables(ds);
   var domains = buildDomains(ds, vars);
   var dsDoDai = vars.map(function (v) { return domains[v.khoa].length; });
+  if (!dsDoDai.length) return { min: 0, max: 0, tb: "0" };
   var tong = dsDoDai.reduce(function (a, b) { return a + b; }, 0);
   return { min: Math.min.apply(null, dsDoDai), max: Math.max.apply(null, dsDoDai),
            tb: (tong / dsDoDai.length).toFixed(1).replace(".", ",") };
@@ -441,9 +640,9 @@ function napLoc(boKey) {
   var ds = CAC_BO[boKey];
   var html = '<option value="">Tất cả</option>';
   var lopDs = ds.lop ? ds.lop.map(function (l) { return l.ma; }) : ["L1", "L2", "L3"];
-  lopDs.forEach(function (ma) { html += '<option value="lop:' + ma + '">Lớp ' + ma + "</option>"; });
+  lopDs.forEach(function (ma) { html += '<option value="lop:' + escHtml(ma) + '">Lớp ' + escHtml(ma) + "</option>"; });
   Object.keys(ds.giang_vien).forEach(function (ma) {
-    html += '<option value="gv:' + ma + '">' + ds.giang_vien[ma].ten + "</option>";
+    html += '<option value="gv:' + escHtml(ma) + '">' + escHtml(ds.giang_vien[ma].ten) + "</option>";
   });
   $("loc").innerHTML = html;
 }
@@ -459,7 +658,7 @@ function veLich(boKey, assignment) {
   var loc = $("loc").value;
   var phongDs = Object.keys(ds.phong);
   var html = "<table><tr><th>Khung giờ</th>" + phongDs.map(function (p) {
-    return "<th>" + p + " (" + sucChua(ds, p) + " chỗ)</th>";
+    return "<th>" + escHtml(p) + " (" + sucChua(ds, p) + " chỗ)</th>";
   }).join("") + "</tr>";
   slotsCua(ds).forEach(function (slot) {
     html += '<tr><td class="gio">' + nhanSlot(slot) + "</td>";
@@ -468,8 +667,8 @@ function veLich(boKey, assignment) {
       if (v) {
         var khop = !loc || (loc === "lop:" + v.ma) || (loc === "gv:" + v.gv);
         var soBuoi = parseInt(v.khoa.split("|")[1], 10) + 1;
-        html += '<td class="co-buoi' + (khop ? "" : " mo") + '"><div class="buoi"><b>' + v.hienThi +
-          " · Buổi " + soBuoi + "</b>" + v.mon + "<br>" + ds.giang_vien[v.gv].ten +
+        html += '<td class="co-buoi' + (khop ? "" : " mo") + '"><div class="buoi"><b>' + escHtml(v.hienThi) +
+          " · Buổi " + soBuoi + "</b>" + escHtml(v.mon) + "<br>" + escHtml(ds.giang_vien[v.gv].ten) +
           " · " + v.sv + " SV</div></td>";
       } else {
         html += '<td class="' + (laSang(slot) ? "sang-trong" : "chieu-trong") + '"><div class="trong">—</div></td>';
@@ -516,7 +715,7 @@ function chayMot() {
     var moTa = TEN_TT[ttKey] + " trên " + CAC_BO[boKey].ten + ": ";
     if (r.ok) moTa += "Hợp lệ (0 vi phạm) · Thời gian " + fmtMs(r.ms) + " · Điểm buổi sáng " + r.diem + "/" + r.tong + ".";
     else if (r.vuot) moTa += "Vượt giới hạn 300.000 nút duyệt, không tìm được lịch · Thời gian " + fmtMs(r.ms) + ".";
-    else moTa += "Không tìm được lịch · Thời gian " + fmtMs(r.ms) + ".";
+    else moTa += (r.loi || "Không tìm được lịch") + " · Thời gian " + fmtMs(r.ms) + ".";
     if (r.tinhSan) moTa += " (Kết quả bộ giải CP-SAT tính sẵn từ chương trình Python, thời gian theo báo cáo.)";
     $("trang-thai").textContent = moTa;
     veTheChiSo(ttKey, r);
@@ -527,6 +726,7 @@ function chayMot() {
       veKiemTra(boKey, r.assignment);
       $("panel-lich").style.display = "block";
       $("panel-kiem-tra").style.display = "block";
+      $("panel-lich").scrollIntoView({ behavior: "smooth", block: "start" });
     } else {
       lichHienTai = null;
       $("panel-lich").style.display = "none";
@@ -549,7 +749,8 @@ function soSanh() {
         viPham = kiemTraChiTiet(CAC_BO[boKey], r.assignment)
           .reduce(function (a, x) { return a + x.so; }, 0);
       } else {
-        trangThai = r.vuot ? "Vượt giới hạn nút" : "Không có lịch";
+        trangThai = r.khongHoTro ? "Không hỗ trợ dữ liệu riêng" :
+          (r.vuot ? "Vượt giới hạn nút" : (r.loi ? "Dữ liệu chưa khả thi" : "Không có lịch"));
       }
       html += "<tr><td>" + TEN_TT[ttKey] + (r.tinhSan ? " *" : "") + "</td><td>" + trangThai +
         "</td><td>" + fmtMs(r.ms) + "</td><td>" +
@@ -558,16 +759,19 @@ function soSanh() {
     });
     html += "</table><p class='ghi-chu'>Nhận xét: Quay lui thuần duyệt theo thứ tự cố định nên số nút tăng rất nhanh khi dữ liệu lớn. " +
       "Quay lui + MRV + Kiểm tra trước cắt tỉa sớm nên giảm số nút duyệt nhiều lần. Min-Conflicts chạy nhanh nhưng chỉ tối ưu số xung đột, " +
-      "không tối ưu ca sáng. Bộ giải CP-SAT vừa nhanh vừa đạt điểm ca sáng S cao nhất vì tối ưu trực tiếp hàm mục tiêu.</p>" +
+      "không tối ưu ca sáng. Với bộ dữ liệu mẫu, bộ giải CP-SAT tối ưu trực tiếp hàm mục tiêu ca sáng.</p>" +
       "<p class='ghi-chu'>* Bộ giải CP-SAT: kết quả tính sẵn từ OR-Tools (Python), thời gian theo báo cáo. " +
-      "Ba thuật toán còn lại chạy thật trên trình duyệt nên thời gian có thể lệch nhẹ so với báo cáo.</p>";
+      "Ba thuật toán còn lại chạy thật trên trình duyệt nên thời gian có thể lệch nhẹ so với báo cáo. CP-SAT chưa hỗ trợ dữ liệu riêng do không có dịch vụ OR-Tools phía máy chủ.</p>";
     $("bang-so-sanh").innerHTML = html;
     $("panel-so-sanh").style.display = "block";
     $("trang-thai").textContent = "Đã chạy xong 4 thuật toán trên " + CAC_BO[boKey].ten +
       ". Bấm Xếp lịch để xem thời khóa biểu chi tiết của từng thuật toán.";
   }, 30);
 }
-$("bo").addEventListener("change", function () { moTaBo($("bo").value); });
+$("bo").addEventListener("change", function () {
+  hienThiBoRieng();
+  moTaBo($("bo").value);
+});
 $("chay").addEventListener("click", chayMot);
 $("sosanh").addEventListener("click", soSanh);
 $("loc").addEventListener("change", function () {
@@ -581,39 +785,877 @@ function xemDuLieu() {
     ". Miền giá trị của mỗi biến đã loại sẵn các phòng không đủ sức chứa hoặc sai loại phòng (C5) và các khung giờ giảng viên bận (C6).</p>";
   html += "<h3>Phòng học</h3><table><tr><th>Phòng</th><th>Sức chứa</th><th>Loại phòng</th></tr>";
   Object.keys(ds.phong).forEach(function (phong) {
-    html += "<tr><td>" + phong + "</td><td>" + sucChua(ds, phong) + " chỗ</td><td>" +
-      (tenLoai(loaiPhong(ds, phong)) || "—") + "</td></tr>";
+    html += "<tr><td>" + escHtml(phong) + "</td><td>" + sucChua(ds, phong) + " chỗ</td><td>" +
+      escHtml(tenLoai(loaiPhong(ds, phong)) || "—") + "</td></tr>";
   });
   html += "</table><h3>Giảng viên và khung giờ bận (ràng buộc C6)</h3>" +
     "<table><tr><th>Mã GV</th><th>Họ tên</th><th>Khung giờ bận</th></tr>";
   Object.keys(ds.giang_vien).forEach(function (ma) {
     var g = ds.giang_vien[ma];
-    html += "<tr><td>" + ma + "</td><td>" + g.ten + "</td><td>" +
+    html += "<tr><td>" + escHtml(ma) + "</td><td>" + escHtml(g.ten) + "</td><td>" +
       (g.ban.length ? g.ban.map(nhanSlot).join(", ") : "—") + "</td></tr>";
   });
   if (ds.buoi) {
     html += "</table><h3>Buổi học cần xếp</h3><table><tr><th>Mã buổi</th><th>Lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th><th>Loại phòng cần</th></tr>";
     ds.buoi.forEach(function (b) {
-      html += "<tr><td>" + b.ma + "</td><td>" + b.lop + "</td><td>" + b.mon +
-        "</td><td>" + b.sv + "</td><td>" + b.gv + " - " + ds.giang_vien[b.gv].ten +
+      html += "<tr><td>" + escHtml(b.ma) + "</td><td>" + escHtml(b.lop) + "</td><td>" + escHtml(b.mon) +
+        "</td><td>" + b.sv + "</td><td>" + escHtml(b.gv) + " - " + escHtml(ds.giang_vien[b.gv].ten) +
         "</td><td>" + (tenLoai(b.loai) || "—") + "</td></tr>";
     });
   } else {
     html += "</table><h3>Lớp học phần (mỗi lớp học " + ds.buoi_moi_lop + " buổi)</h3>" +
       "<table><tr><th>Mã lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th></tr>";
     ds.lop.forEach(function (lop) {
-      html += "<tr><td>" + lop.ma + "</td><td>" + lop.mon + "</td><td>" + lop.sv +
-        "</td><td>" + lop.gv + " - " + ds.giang_vien[lop.gv].ten + "</td></tr>";
+      html += "<tr><td>" + escHtml(lop.ma) + "</td><td>" + escHtml(lop.mon) + "</td><td>" + lop.sv +
+        "</td><td>" + escHtml(lop.gv) + " - " + escHtml(ds.giang_vien[lop.gv].ten) + "</td></tr>";
     });
   }
   $("noi-dung-du-lieu").innerHTML = html + "</table>";
   $("nen-mo").style.display = "block";
 }
+
+function laDuLieuRiengHopLe(ds) {
+  if (!ds || typeof ds.ten !== "string" || !Array.isArray(ds.slots) || !ds.slots.length ||
+      !ds.phong || typeof ds.phong !== "object" ||
+      !ds.giang_vien || typeof ds.giang_vien !== "object" ||
+      !Array.isArray(ds.lop) || !Number.isInteger(ds.buoi_moi_lop) ||
+      ds.buoi_moi_lop < 1 || ds.buoi_moi_lop > 10) return false;
+  var slotsHopLe = ds.slots.every(function (slot) { return SLOTS_MAC_DINH.indexOf(slot) >= 0; });
+  if (!slotsHopLe || !Object.keys(ds.phong).length) return false;
+  var phongHopLe = Object.keys(ds.phong).every(function (ma) {
+    var room = ds.phong[ma];
+    var capacity = typeof room === "object" ? room.suc_chua : room;
+    return typeof ma === "string" && Number.isInteger(capacity) && capacity > 0;
+  });
+  var giangVienHopLe = Object.keys(ds.giang_vien).every(function (ma) {
+    var gv = ds.giang_vien[ma];
+    return typeof ma === "string" && gv && typeof gv.ten === "string" &&
+      Array.isArray(gv.ban) && gv.ban.every(function (slot) { return ds.slots.indexOf(slot) >= 0; });
+  });
+  return phongHopLe && giangVienHopLe && ds.lop.every(function (lop) {
+    return lop && typeof lop.ma === "string" && typeof lop.mon === "string" &&
+      typeof lop.gv === "string" && ds.giang_vien[lop.gv] &&
+      Number.isInteger(lop.sv) && lop.sv > 0 &&
+      (lop.so_buoi === undefined || (Number.isInteger(lop.so_buoi) && lop.so_buoi > 0 && lop.so_buoi <= 10)) &&
+      (!lop.loai || lop.loai === "LT" || lop.loai === "TH");
+  });
+}
+function boRiengDangChon() { return $("bo").value === "tuy_chinh" && !!CAC_BO.tuy_chinh; }
+function capNhatOptionRieng() {
+  var option = $("bo").querySelector('option[value="tuy_chinh"]');
+  if (!CAC_BO.tuy_chinh) {
+    if (option) option.remove();
+    return;
+  }
+  if (!option) {
+    option = document.createElement("option");
+    option.value = "tuy_chinh";
+    $("bo").appendChild(option);
+  }
+  option.textContent = CAC_BO.tuy_chinh.ten + (apiExpected ? " (dùng chung)" : " (dữ liệu riêng)");
+}
+function apiHeaders(revision, jsonBody) {
+  var headers = {};
+  if (jsonBody) headers["Content-Type"] = "application/json";
+  if (revision !== null && revision !== undefined) headers["If-Match"] = String(revision);
+  if (apiToken) headers.Authorization = "Bearer " + apiToken;
+  return headers;
+}
+function capNhatPhamViLuuTru() {
+  $("pham-vi-luu-tru").textContent = apiExpected
+    ? (apiConnected ? "Dữ liệu đã lưu trên máy chủ và được chia sẻ với mọi người đang kết nối." :
+      "Chưa kết nối máy chủ; cần kết nối để xem hoặc sửa dữ liệu dùng chung.")
+    : "Dữ liệu riêng được lưu trên trình duyệt này.";
+}
+function capNhatNutNhapServer() {
+  var serverSanSang = apiExpected && apiConnected;
+  var canChuyenDuLieuCu = apiExpected && apiConnected && !apiHasDataset && !apiDraftDirty;
+  $("nhap-json-may-chu").style.display = canChuyenDuLieuCu ? "inline-block" : "none";
+  $("huong-dan-chuyen-du-lieu").style.display = canChuyenDuLieuCu ? "block" : "none";
+  $("luu-ban-nhap").style.display = serverSanSang && !!CAC_BO.tuy_chinh ? "inline-block" : "none";
+  $("luu-ban-nhap").disabled = !apiDraftDirty || apiWritesPending > 0 || apiConflictBlocked;
+  $("tai-lai-may-chu").style.display = apiExpected && apiConnected && apiConflictBlocked ? "inline-block" : "none";
+  var draftStatus = $("trang-thai-ban-nhap");
+  draftStatus.style.display = serverSanSang ? "block" : "none";
+  if (apiConflictBlocked) {
+    draftStatus.textContent = "Máy chủ đã có thay đổi mới. Bản nháp của bạn vẫn được giữ trên trình duyệt; hãy tải bản mới nhất để tiếp tục.";
+  } else if (apiDraftStorageFailed) {
+    draftStatus.textContent = "Không lưu được bản nháp trên trình duyệt này. Hãy lưu lên máy chủ trước khi đóng trang.";
+  } else if (apiDraftCleanupFailed) {
+    draftStatus.textContent = "Đã lưu lên máy chủ nhưng không thể dọn bản nháp cũ trên trình duyệt. Nếu bản nháp hiện lại, hãy tải dữ liệu mới nhất.";
+  } else if (apiPendingDelete) {
+    draftStatus.textContent = "Đã đánh dấu xóa. Dữ liệu hiện tại vẫn được giữ đến khi bạn bấm nút lưu bên dưới.";
+  } else if (apiDraftDirty) {
+    draftStatus.textContent = "Bạn có thay đổi chưa gửi. Dữ liệu chỉ được chia sẻ sau khi bấm “Lưu thay đổi lên máy chủ”.";
+  } else if (apiCacheStorageFailed) {
+    draftStatus.textContent = "Dữ liệu đã lưu trên máy chủ nhưng không thể cập nhật bản sao trên trình duyệt này.";
+  } else {
+    draftStatus.textContent = "Chưa có thay đổi nào cần lưu. Sau khi nhập xong, nút lưu sẽ được bật.";
+  }
+}
+function luuBanNhapVaoBoNho() {
+  try {
+    localStorage.setItem(API_DRAFT_KEY, JSON.stringify({
+      baseRevision: apiDraftBaseRevision,
+      delete: apiPendingDelete,
+      dataset: apiPendingDelete ? null : apiDraftData
+    }));
+    apiDraftStorageFailed = false;
+    apiDraftCleanupFailed = false;
+  } catch (error) {
+    apiDraftStorageFailed = true;
+  }
+  capNhatNutNhapServer();
+}
+function apDungBanNhap() {
+  if (!apiDraftDirty) return;
+  if (apiPendingDelete) {
+    if (CAC_BO.tuy_chinh) {
+      capNhatOptionRieng();
+      $("bo").value = "tuy_chinh";
+    } else if ($("bo").value === "tuy_chinh") {
+      $("bo").value = "bo1";
+    }
+  } else {
+    CAC_BO.tuy_chinh = JSON.parse(JSON.stringify(apiDraftData));
+    capNhatOptionRieng();
+    $("bo").value = "tuy_chinh";
+  }
+  capNhatOptionRieng();
+  hienThiBoRieng();
+  moTaBo($("bo").value);
+  xoaKetQuaCu();
+}
+function hienThiLoiKetNoi(message, canNhapMa) {
+  $("panel-may-chu").style.display = "block";
+  $("may-chu-trang-thai").textContent = message;
+  $("form-ma-truy-cap").style.display = canNhapMa ? "block" : "none";
+}
+function xoaKetQuaCu() {
+  lichHienTai = null;
+  $("the-chi-so").style.display = "none";
+  $("panel-kiem-tra").style.display = "none";
+  $("panel-lich").style.display = "none";
+  $("panel-so-sanh").style.display = "none";
+}
+function apDungDuLieuMayChu(state, selectCustom) {
+  if (state.dataset !== null && !laDuLieuRiengHopLe(state.dataset)) {
+    throw new Error("Dữ liệu máy chủ không đúng định dạng ứng dụng hỗ trợ.");
+  }
+  var wasCustom = $("bo").value === "tuy_chinh";
+  apiRevision = state.revision;
+  apiHasDataset = !!state.dataset;
+  if (state.dataset) {
+    CAC_BO.tuy_chinh = state.dataset;
+    try { localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(state.dataset)); }
+    catch (error) { }
+    capNhatOptionRieng();
+    if (selectCustom) $("bo").value = "tuy_chinh";
+  } else {
+    delete CAC_BO.tuy_chinh;
+    if (state.revision > 0) {
+      try { localStorage.removeItem(CUSTOM_STORAGE_KEY); }
+      catch (error) { }
+    }
+    if (wasCustom) $("bo").value = "bo1";
+    capNhatOptionRieng();
+  }
+  if ($("bo").value === "tuy_chinh" && CAC_BO.tuy_chinh) {
+    hienThiBoRieng();
+    moTaBo("tuy_chinh");
+    xoaKetQuaCu();
+  } else if (wasCustom) {
+    hienThiBoRieng();
+    moTaBo($("bo").value);
+    xoaKetQuaCu();
+  }
+}
+async function taiTrangThaiMayChu(quiet, discardDraft) {
+  if (apiWritesPending || apiConflictBlocked) return;
+  try {
+    var response = await fetch(API_STORAGE_PATH, { cache: "no-store", headers: apiHeaders(null, false) });
+    if (response.status === 401) {
+      apiConnected = false;
+      $("panel-quan-ly").style.display = "none";
+      hienThiLoiKetNoi("Máy chủ yêu cầu mã truy cập. Nhập mã do người quản lý cung cấp để xem dữ liệu dùng chung.", true);
+      capNhatPhamViLuuTru();
+      capNhatNutNhapServer();
+      return;
+    }
+    if (!response.ok) throw new Error("Máy chủ trả về lỗi HTTP " + response.status + ".");
+    var state = await response.json();
+    var changed = state.revision !== apiRevision;
+    apiConnected = true;
+    apiHasDataset = !!state.dataset;
+    if (changed && apiDraftDirty && !discardDraft) {
+      apiConflictBlocked = true;
+      $("may-chu-trang-thai").textContent = "Máy chủ đã được cập nhật bởi người khác. Bản nháp của bạn chưa bị ghi đè.";
+      hienThiBoRieng();
+      capNhatNutNhapServer();
+      return;
+    }
+    if (discardDraft && apiDraftDirty) {
+      try {
+        localStorage.removeItem(API_DRAFT_KEY);
+      } catch (error) {
+        apiConflictBlocked = true;
+        apiDraftStorageFailed = true;
+        $("may-chu-trang-thai").textContent = "Không thể xóa bản nháp trên trình duyệt. Hãy kiểm tra bộ nhớ trình duyệt rồi thử lại.";
+        capNhatNutNhapServer();
+        return;
+      }
+      apiDraftDirty = false;
+      apiDraftData = null;
+      apiPendingDelete = false;
+      apiDraftStorageFailed = false;
+    }
+    capNhatNutNhapServer();
+    if (changed || discardDraft) {
+      apDungDuLieuMayChu(state, false);
+      apiDraftBaseRevision = state.revision;
+    } else hienThiBoRieng();
+    $("panel-may-chu").style.display = "block";
+    $("form-ma-truy-cap").style.display = "none";
+    $("may-chu-trang-thai").textContent = state.dataset
+      ? "Đã kết nối máy chủ · Phiên bản " + state.revision + " · Tự đồng bộ dữ liệu mới."
+      : "Đã kết nối máy chủ. Chưa có dữ liệu dùng chung; bạn có thể nhập dữ liệu mới bên dưới.";
+    capNhatPhamViLuuTru();
+    if (changed && quiet) $("trang-thai").textContent = "Đã đồng bộ dữ liệu mới nhất từ máy chủ.";
+  } catch (error) {
+    apiConnected = false;
+    capNhatNutNhapServer();
+    $("panel-quan-ly").style.display = "none";
+    hienThiLoiKetNoi("Không kết nối được API máy chủ (" + error.message + "). Kiểm tra máy chủ rồi tải lại trang.", false);
+    capNhatPhamViLuuTru();
+  }
+}
+async function khoiTaoMayChu() {
+  if (!apiExpected) {
+    capNhatPhamViLuuTru();
+    return;
+  }
+  $("panel-may-chu").style.display = "block";
+  $("may-chu-trang-thai").textContent = "Đang kết nối máy chủ dữ liệu...";
+  try {
+    var response = await fetch(API_STORAGE_PATH, { cache: "no-store", headers: apiHeaders(null, false) });
+    if (response.status === 401) {
+      apiConnected = false;
+      capNhatNutNhapServer();
+      delete CAC_BO.tuy_chinh;
+      capNhatOptionRieng();
+      $("bo").value = "bo1";
+      hienThiBoRieng();
+      moTaBo("bo1");
+      hienThiLoiKetNoi("Máy chủ yêu cầu mã truy cập. Nhập mã do người quản lý cung cấp để xem dữ liệu dùng chung.", true);
+      capNhatPhamViLuuTru();
+      return;
+    }
+    if (!response.ok) throw new Error("Máy chủ trả về lỗi HTTP " + response.status + ".");
+    var state = await response.json();
+    apiConnected = true;
+    apiHasDataset = !!state.dataset;
+    apDungDuLieuMayChu(state, !!state.dataset);
+    if (apiDraftDirty) {
+      apDungBanNhap();
+      apiConflictBlocked = apiDraftBaseRevision !== state.revision;
+    } else {
+      apiDraftBaseRevision = state.revision;
+    }
+    $("form-ma-truy-cap").style.display = "none";
+    $("may-chu-trang-thai").textContent = state.dataset
+      ? "Đã kết nối máy chủ · Phiên bản " + state.revision + " · Tự đồng bộ dữ liệu mới."
+    : "Đã kết nối máy chủ. Chưa có dữ liệu dùng chung; bạn có thể nhập dữ liệu mới bên dưới.";
+    capNhatNutNhapServer();
+    capNhatPhamViLuuTru();
+    if (loiNapBanNhap) $("trang-thai").textContent = loiNapBanNhap;
+    if (apiPollTimer === null) apiPollTimer = setInterval(function () { taiTrangThaiMayChu(true); }, 4000);
+  } catch (error) {
+    apiConnected = false;
+    capNhatNutNhapServer();
+    delete CAC_BO.tuy_chinh;
+    capNhatOptionRieng();
+    $("bo").value = "bo1";
+    hienThiBoRieng();
+    moTaBo("bo1");
+    hienThiLoiKetNoi("Không kết nối được API máy chủ (" + error.message + "). Kiểm tra máy chủ rồi tải lại trang.", false);
+    capNhatPhamViLuuTru();
+  }
+}
+async function luuBanNhapLenMayChu() {
+  if (!apiDraftDirty || !apiConnected || apiConflictBlocked || apiWritesPending) return;
+  if (apiPendingDelete && !window.confirm("Xóa bộ dữ liệu dùng chung khỏi máy chủ? Chỉ thực hiện sau khi xác nhận lưu.")) return;
+  var sentDelete = apiPendingDelete;
+  var snapshot = sentDelete ? null : JSON.parse(JSON.stringify(apiDraftData));
+  var snapshotText = JSON.stringify(snapshot);
+  apiWritesPending++;
+  capNhatNutNhapServer();
+  $("may-chu-trang-thai").textContent = "Đang lưu các thay đổi lên máy chủ...";
+  try {
+    var response = await fetch(API_STORAGE_PATH, {
+      method: sentDelete ? "DELETE" : "PUT",
+      headers: apiHeaders(apiDraftBaseRevision, !sentDelete),
+      body: sentDelete ? undefined : JSON.stringify({ dataset: snapshot })
+    });
+    var body = await response.json();
+    if (response.status === 409) {
+      apiConflictBlocked = true;
+      $("may-chu-trang-thai").textContent = "Một người khác đã lưu dữ liệu mới. Bản nháp của bạn vẫn được giữ trên trình duyệt.";
+      capNhatNutNhapServer();
+      return;
+    }
+    if (response.status === 401) {
+      apiConnected = false;
+      capNhatNutNhapServer();
+      hienThiLoiKetNoi("Mã truy cập không còn hợp lệ. Nhập lại mã để tiếp tục.", true);
+      capNhatPhamViLuuTru();
+      return;
+    }
+    if (!response.ok) throw new Error(body.error || "HTTP " + response.status);
+
+    apiRevision = body.revision;
+    apiDraftBaseRevision = body.revision;
+    apiHasDataset = !sentDelete;
+    try {
+      if (sentDelete) localStorage.removeItem(CUSTOM_STORAGE_KEY);
+      else localStorage.setItem(CUSTOM_STORAGE_KEY, snapshotText);
+      apiCacheStorageFailed = false;
+    } catch (error) { apiCacheStorageFailed = true; }
+    var changedDuringSave = apiPendingDelete !== sentDelete ||
+      (!apiPendingDelete && JSON.stringify(apiDraftData) !== snapshotText);
+    if (changedDuringSave) {
+      luuBanNhapVaoBoNho();
+      $("may-chu-trang-thai").textContent = "Đã lưu bản hiện tại. Những thay đổi phát sinh trong lúc lưu vẫn chưa được gửi.";
+    } else {
+      apiDraftDirty = false;
+      apiPendingDelete = false;
+      apiDraftData = null;
+      try { localStorage.removeItem(API_DRAFT_KEY); }
+      catch (error) { apiDraftCleanupFailed = true; }
+      capNhatNutNhapServer();
+      $("may-chu-trang-thai").textContent = sentDelete
+        ? "Đã xóa dữ liệu dùng chung khỏi máy chủ."
+        : "Đã lưu và chia sẻ dữ liệu mới cho mọi người · Phiên bản " + apiRevision + ".";
+    }
+    if (sentDelete && !changedDuringSave) {
+      delete CAC_BO.tuy_chinh;
+      capNhatOptionRieng();
+      if ($("bo").value === "tuy_chinh") $("bo").value = "bo1";
+      hienThiBoRieng();
+      moTaBo($("bo").value);
+    }
+    capNhatPhamViLuuTru();
+    $("trang-thai").textContent = changedDuringSave
+      ? "Đã lưu thay đổi trước đó; còn thay đổi mới chưa lưu."
+      : sentDelete ? "Đã xóa dữ liệu dùng chung." : "Đã lưu dữ liệu dùng chung.";
+  } catch (error) {
+    $("may-chu-trang-thai").textContent = "Không lưu được lên máy chủ (" + error.message + "). Bản nháp vẫn được giữ trên trình duyệt.";
+  } finally {
+    apiWritesPending--;
+    capNhatNutNhapServer();
+  }
+}
+function luuBoRieng() {
+  if (!boRiengDangChon()) return false;
+  if (apiExpected && !apiConnected) {
+    $("trang-thai").textContent = "Cần kết nối máy chủ trước khi chỉnh sửa dữ liệu dùng chung.";
+    return false;
+  }
+  var ds = CAC_BO.tuy_chinh;
+  ds.ten = $("ten-bo-rieng").value.trim() || "Thời khóa biểu của tôi";
+  var soBuoi = parseInt($("so-buoi-mac-dinh").value, 10);
+  if (Number.isInteger(soBuoi) && soBuoi >= 1 && soBuoi <= 10) ds.buoi_moi_lop = soBuoi;
+  capNhatOptionRieng();
+  if (apiExpected) {
+    if (apiDraftBaseRevision === null) apiDraftBaseRevision = apiRevision;
+    apiDraftDirty = true;
+    apiPendingDelete = false;
+    apiDraftData = JSON.parse(JSON.stringify(ds));
+    luuBanNhapVaoBoNho();
+    return true;
+  }
+  var daLuuCucBo = true;
+  try { localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(ds)); }
+  catch (error) { daLuuCucBo = false; }
+  if (!daLuuCucBo) {
+    $("trang-thai").textContent = "Đã cập nhật trong phiên này nhưng không lưu được vào trình duyệt.";
+    return false;
+  }
+  return true;
+}
+function hienThiBoRieng() {
+  var active = boRiengDangChon() && (!apiExpected || apiConnected);
+  $("panel-quan-ly").style.display = active ? "block" : "none";
+  if (!active) return;
+  $("xoa-bo-rieng").textContent = apiExpected ? "Xóa dữ liệu dùng chung" : "Xóa bộ dữ liệu riêng";
+  var ds = CAC_BO.tuy_chinh;
+  if (document.activeElement !== $("ten-bo-rieng")) $("ten-bo-rieng").value = ds.ten;
+  if (document.activeElement !== $("so-buoi-mac-dinh")) $("so-buoi-mac-dinh").value = ds.buoi_moi_lop;
+  var gvSelect = $("lop-gv");
+  var currentGv = gvSelect.value;
+  gvSelect.innerHTML = '<option value="">Chọn giảng viên</option>' +
+    Object.keys(ds.giang_vien).map(function (ma) {
+      return '<option value="' + escHtml(ma) + '">' + escHtml(ma + " · " + ds.giang_vien[ma].ten) + "</option>";
+    }).join("");
+  if (ds.giang_vien[currentGv]) gvSelect.value = currentGv;
+  var html = "";
+  html += "<h4>Giảng viên (" + Object.keys(ds.giang_vien).length + ")</h4>";
+  html += "<table><tr><th>Mã</th><th>Họ tên</th><th>Giờ bận</th><th></th></tr>";
+  Object.keys(ds.giang_vien).forEach(function (ma) {
+    var gv = ds.giang_vien[ma];
+    html += "<tr><td>" + escHtml(ma) + "</td><td>" + escHtml(gv.ten) + "</td><td>" +
+      (gv.ban.length ? gv.ban.map(function (slot) { return escHtml(nhanSlot(slot)); }).join(", ") : "Không khai báo") +
+      '</td><td class="list-actions"><button type="button" class="nut-xoa" data-loai="gv" data-ma="' + escHtml(ma) + '">Xóa</button></td></tr>';
+  });
+  html += "</table><h4>Phòng học (" + Object.keys(ds.phong).length + ")</h4>";
+  html += "<table><tr><th>Mã phòng</th><th>Sức chứa</th><th>Loại phòng</th><th></th></tr>";
+  Object.keys(ds.phong).forEach(function (ma) {
+    html += "<tr><td>" + escHtml(ma) + "</td><td>" + sucChua(ds, ma) + "</td><td>" +
+      escHtml(tenLoai(loaiPhong(ds, ma)) || "Dùng cho mọi loại") +
+      '</td><td class="list-actions"><button type="button" class="nut-xoa" data-loai="phong" data-ma="' + escHtml(ma) + '">Xóa</button></td></tr>';
+  });
+  html += "</table><h4>Lớp học phần (" + ds.lop.length + ")</h4>";
+  html += "<table><tr><th>Mã lớp</th><th>Môn học</th><th>Sĩ số</th><th>Giảng viên</th><th>Số buổi</th><th></th></tr>";
+  ds.lop.forEach(function (lop) {
+    html += "<tr><td>" + escHtml(lop.ma) + "</td><td>" + escHtml(lop.mon) + "</td><td>" + lop.sv +
+      "</td><td>" + escHtml(lop.gv) + " · " + escHtml(ds.giang_vien[lop.gv].ten) + "</td><td>" +
+      (lop.so_buoi || ds.buoi_moi_lop) + "</td><td class=\"list-actions\"><button type=\"button\" class=\"nut-xoa\" data-loai=\"lop\" data-ma=\"" +
+      escHtml(lop.ma) + '">Xóa</button></td></tr>';
+  });
+  $("danh-sach-tuy-chinh").innerHTML = html + "</table>";
+}
+function taoBoRieng() {
+  if (apiExpected && (!apiConnected || apiConflictBlocked)) {
+    $("trang-thai").textContent = apiConflictBlocked
+      ? "Tải dữ liệu máy chủ mới nhất trước khi tiếp tục."
+      : "Cần kết nối máy chủ trước khi tạo dữ liệu dùng chung.";
+    return;
+  }
+  if (CAC_BO.tuy_chinh) {
+    $("bo").value = "tuy_chinh";
+    hienThiBoRieng();
+    return;
+  }
+  var mau = CAC_BO[$("bo").value];
+  var phong = JSON.parse(JSON.stringify(mau.phong));
+  var giangVien = JSON.parse(JSON.stringify(mau.giang_vien));
+  var lop;
+  var soBuoi;
+  if (mau.lop) {
+    lop = JSON.parse(JSON.stringify(mau.lop));
+    soBuoi = mau.buoi_moi_lop;
+  } else {
+    lop = mau.buoi.map(function (b) {
+      return { ma: b.ma, mon: b.mon, sv: b.sv, gv: b.gv, so_buoi: 1, loai: b.loai };
+    });
+    soBuoi = 1;
+  }
+  CAC_BO.tuy_chinh = {
+    ten: "Thời khóa biểu của tôi",
+    slots: SLOTS_MAC_DINH.slice(),
+    phong: phong,
+    giang_vien: giangVien,
+    lop: lop,
+    buoi_moi_lop: soBuoi
+  };
+  capNhatOptionRieng();
+  $("bo").value = "tuy_chinh";
+  hienThiBoRieng();
+  $("panel-quan-ly").scrollIntoView({ behavior: "smooth", block: "start" });
+  var luuThanhCong = luuBoRieng();
+  moTaBo("tuy_chinh");
+  $("trang-thai").textContent = luuThanhCong
+    ? (apiExpected
+      ? "Đã tạo bản nháp từ bộ mẫu. Thêm dữ liệu cần thiết rồi bấm lưu để chia sẻ lên máy chủ."
+      : "Đã tạo dữ liệu riêng từ bộ mẫu. Bạn có thể thêm giảng viên, phòng và lớp học phần bên dưới.")
+    : $("trang-thai").textContent;
+}
+function coMaTrung(ds, nhom, ma) {
+  var danhSach = nhom === "lop" ? ds.lop.map(function (item) { return item.ma; }) : Object.keys(ds[nhom]);
+  return danhSach.some(function (item) { return item.toLowerCase() === ma.toLowerCase(); });
+}
+function dungMa(ma) { return ma.trim(); }
+function maHopLe(ma) { return /^[A-Za-z0-9_-]+$/.test(ma) && !/^(?:__proto__|constructor|prototype)$/i.test(ma); }
+function hienThiLoiForm(id, message, fieldId) {
+  var error = $(id);
+  error.textContent = message;
+  error.dataset.field = message && fieldId ? fieldId : "";
+  error.style.display = message ? "block" : "none";
+}
+function ganLoiNhapForm(formId, errorId, fieldMessages) {
+  var form = $(formId);
+  form.addEventListener("invalid", function (event) {
+    var field = event.target;
+    hienThiLoiForm(errorId, fieldMessages[field.id] || field.validationMessage || "Giá trị nhập chưa hợp lệ.", field.id);
+  }, true);
+  ["input", "change"].forEach(function (eventName) {
+    form.addEventListener(eventName, function (event) {
+      var error = $(errorId);
+      if (error.dataset.field === event.target.id && event.target.checkValidity()) hienThiLoiForm(errorId, "");
+    });
+  });
+}
+ganLoiNhapForm("form-giang-vien", "loi-form-giang-vien", {
+  "gv-ma": "Vui lòng nhập mã giảng viên.",
+  "gv-ten": "Vui lòng nhập họ tên giảng viên."
+});
+ganLoiNhapForm("form-phong", "loi-form-phong", {
+  "phong-ma": "Vui lòng nhập mã phòng.",
+  "phong-suc-chua": "Sức chứa phải là số nguyên từ 1 đến 1000 chỗ."
+});
+ganLoiNhapForm("form-lop", "loi-form-lop", {
+  "lop-ma": "Vui lòng nhập mã lớp.",
+  "lop-mon": "Vui lòng nhập tên môn học.",
+  "lop-sv": "Sĩ số phải là số nguyên từ 1 đến 1000.",
+  "lop-gv": "Vui lòng chọn giảng viên phụ trách.",
+  "lop-so-buoi": "Số buổi phải là số nguyên từ 1 đến 10."
+});
+function taoCheckboxKhungGio() {
+  $("gv-ban").innerHTML = SLOTS_MAC_DINH.map(function (slot) {
+    return '<label class="slot-check"><input type="checkbox" value="' + slot + '">' + escHtml(nhanSlot(slot)) + "</label>";
+  }).join("");
+}
+function xuLyXoaDuLieu(e) {
+  var button = e.target.closest("button[data-loai]");
+  if (!button) return;
+  var ds = CAC_BO.tuy_chinh;
+  var kind = button.getAttribute("data-loai");
+  var ma = button.getAttribute("data-ma");
+  if (kind === "gv" && ds.lop.some(function (lop) { return lop.gv === ma; })) {
+    $("trang-thai").textContent = "Không thể xóa giảng viên đang được một lớp học phần sử dụng.";
+    return;
+  }
+  if (kind === "phong" && Object.keys(ds.phong).length <= 1) {
+    $("trang-thai").textContent = "Bộ dữ liệu cần có ít nhất một phòng học.";
+    return;
+  }
+  if (!window.confirm("Xóa " + ma + " khỏi dữ liệu riêng?")) return;
+  if (kind === "lop") ds.lop = ds.lop.filter(function (lop) { return lop.ma !== ma; });
+  else delete ds[kind === "gv" ? "giang_vien" : "phong"][ma];
+  var daLuu = luuBoRieng();
+  hienThiBoRieng();
+  moTaBo("tuy_chinh");
+  if (daLuu) $("trang-thai").textContent = apiExpected
+    ? "Đã xóa " + ma + " khỏi bản nháp. Bấm lưu để chia sẻ thay đổi."
+    : "Đã xóa " + ma + " khỏi dữ liệu riêng.";
+}
+function csvEscape(value) {
+  return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
+}
+function xuatBangDuLieu() {
+  if (!CAC_BO.tuy_chinh) return;
+  var ds = CAC_BO.tuy_chinh;
+  var rows = [
+    ["Loại dữ liệu", "Mã", "Tên / môn học", "Sĩ số", "Giảng viên", "Số buổi", "Loại phòng", "Sức chứa", "Giờ bận", "Khung giờ học"],
+    ["Cài đặt", "", ds.ten, "", "", ds.buoi_moi_lop, "", "", "", ds.slots.join("; ")]
+  ];
+  Object.keys(ds.giang_vien).forEach(function (ma) {
+    var gv = ds.giang_vien[ma];
+    rows.push(["Giảng viên", ma, gv.ten, "", "", "", "", "", gv.ban.join("; "), ""]);
+  });
+  Object.keys(ds.phong).forEach(function (ma) {
+    var room = ds.phong[ma];
+    rows.push(["Phòng học", ma, "", "", "", "", typeof room === "object" ? room.loai || "" : "", typeof room === "object" ? room.suc_chua : room, "", ""]);
+  });
+  ds.lop.forEach(function (lop) {
+    rows.push(["Lớp học phần", lop.ma, lop.mon, lop.sv, lop.gv, lop.so_buoi || "", lop.loai || "", "", "", ""]);
+  });
+  var csv = "\uFEFF" + rows.map(function (row) { return row.map(csvEscape).join(","); }).join("\r\n");
+  var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var link = document.createElement("a");
+  var tenFile = (CAC_BO.tuy_chinh.ten || "thoi-khoa-bieu")
+    .replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "") || "thoi-khoa-bieu";
+  link.href = url;
+  link.download = tenFile + ".csv";
+  link.click();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+function parseCsv(text) {
+  text = text.replace(/^\uFEFF/, "");
+  var firstLine = text.split(/\r?\n/, 1)[0] || "";
+  var delimiter = [",", ";", "\t"].sort(function (a, b) {
+    return firstLine.split(b).length - firstLine.split(a).length;
+  })[0];
+  var rows = [], row = [], field = "", quoted = false;
+  for (var i = 0; i < text.length; i++) {
+    var ch = text[i];
+    if (ch === '"') {
+      if (quoted && text[i + 1] === '"') { field += '"'; i++; }
+      else quoted = !quoted;
+    } else if (ch === delimiter && !quoted) {
+      row.push(field); field = "";
+    } else if ((ch === "\n" || ch === "\r") && !quoted) {
+      if (ch === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else {
+      field += ch;
+    }
+  }
+  if (field || row.length) { row.push(field); rows.push(row); }
+  return rows;
+}
+function duLieuTuCsv(text) {
+  var rows = parseCsv(text);
+  var header = rows.shift();
+  var cot = {};
+  (header || []).forEach(function (name, index) { cot[name.trim()] = index; });
+  if (cot["Loại dữ liệu"] === undefined) throw new Error("Không nhận ra bảng dữ liệu này.");
+  var get = function (row, name) { return row[cot[name]] || ""; };
+  var splitList = function (value) { return value ? value.split(/\s*;\s*/).filter(Boolean) : []; };
+  var ds = { ten: "", slots: [], phong: {}, giang_vien: {}, lop: [], buoi_moi_lop: 0 };
+  rows.forEach(function (row) {
+    var ma = get(row, "Mã").trim();
+    switch (get(row, "Loại dữ liệu").trim()) {
+      case "Cài đặt":
+        ds.ten = get(row, "Tên / môn học").trim();
+        ds.buoi_moi_lop = Number(get(row, "Số buổi"));
+        ds.slots = splitList(get(row, "Khung giờ học"));
+        break;
+      case "Giảng viên":
+        ds.giang_vien[ma] = { ten: get(row, "Tên / môn học").trim(), ban: splitList(get(row, "Giờ bận")) };
+        break;
+      case "Phòng học":
+        ds.phong[ma] = { suc_chua: Number(get(row, "Sức chứa")) };
+        if (get(row, "Loại phòng")) ds.phong[ma].loai = get(row, "Loại phòng");
+        break;
+      case "Lớp học phần":
+        var lop = {
+          ma: ma,
+          mon: get(row, "Tên / môn học").trim(),
+          sv: Number(get(row, "Sĩ số")),
+          gv: get(row, "Giảng viên").trim()
+        };
+        if (get(row, "Số buổi")) lop.so_buoi = Number(get(row, "Số buổi"));
+        if (get(row, "Loại phòng")) lop.loai = get(row, "Loại phòng");
+        ds.lop.push(lop);
+        break;
+    }
+  });
+  return ds;
+}
+async function nhapDuLieu(file) {
+  if (!file) return;
+  if (apiExpected && (!apiConnected || apiConflictBlocked)) {
+    $("trang-thai").textContent = "Kết nối máy chủ và tải bản mới nhất trước khi nhập dữ liệu.";
+    return;
+  }
+  try {
+    var text = await file.text();
+    var duLieuNhap = file.name.toLowerCase().endsWith(".csv")
+      ? duLieuTuCsv(text) : JSON.parse(text);
+    if (duLieuNhap && duLieuNhap.dataset) duLieuNhap = duLieuNhap.dataset;
+    if (!laDuLieuRiengHopLe(duLieuNhap)) {
+      throw new Error("Tệp thiếu thông tin hoặc có dữ liệu chưa hợp lệ.");
+    }
+    if (CAC_BO.tuy_chinh && !window.confirm("Thay toàn bộ dữ liệu hiện tại bằng dữ liệu trong tệp đã chọn?")) return;
+    CAC_BO.tuy_chinh = duLieuNhap;
+    capNhatOptionRieng();
+    $("bo").value = "tuy_chinh";
+    hienThiBoRieng();
+    moTaBo("tuy_chinh");
+    xoaKetQuaCu();
+    if (luuBoRieng()) {
+      $("trang-thai").textContent = apiExpected
+          ? "Đã khôi phục vào bản nháp. Bấm “Lưu thay đổi lên máy chủ” để chia sẻ."
+          : "Đã khôi phục và lưu dữ liệu trên trình duyệt.";
+    }
+  } catch (error) {
+    $("trang-thai").textContent = "Không thể nhập dữ liệu: " + error.message;
+  } finally {
+    $("tep-du-lieu-json").value = "";
+  }
+}
+
+$("tao-du-lieu").addEventListener("click", taoBoRieng);
+$("ten-bo-rieng").addEventListener("change", function () {
+  if (luuBoRieng()) $("trang-thai").textContent = apiExpected
+    ? "Đã cập nhật tên trong bản nháp."
+    : "Đã lưu tên bộ dữ liệu.";
+});
+$("so-buoi-mac-dinh").addEventListener("change", function () {
+  var value = parseInt(this.value, 10);
+  if (!Number.isInteger(value) || value < 1 || value > 10) {
+    this.setCustomValidity("Nhập số buổi từ 1 đến 10.");
+    this.reportValidity();
+    this.setCustomValidity("");
+    this.value = CAC_BO.tuy_chinh.buoi_moi_lop;
+    return;
+  }
+  if (luuBoRieng()) {
+    hienThiBoRieng();
+    moTaBo("tuy_chinh");
+    $("trang-thai").textContent = apiExpected
+      ? "Đã cập nhật số buổi trong bản nháp."
+      : "Đã cập nhật số buổi mặc định và lưu dữ liệu.";
+  }
+});
+$("form-giang-vien").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var ds = CAC_BO.tuy_chinh, ma = dungMa($("gv-ma").value), ten = $("gv-ten").value.trim();
+  hienThiLoiForm("loi-form-giang-vien", "");
+  if (!maHopLe(ma)) {
+    hienThiLoiForm("loi-form-giang-vien", "Mã giảng viên chỉ được gồm chữ không dấu, số, gạch ngang hoặc gạch dưới.", "gv-ma");
+    return;
+  }
+  if (!ten) {
+    hienThiLoiForm("loi-form-giang-vien", "Vui lòng nhập họ tên giảng viên.", "gv-ten");
+    return;
+  }
+  if (coMaTrung(ds, "giang_vien", ma)) {
+    hienThiLoiForm("loi-form-giang-vien", "Mã giảng viên " + ma + " đã tồn tại. Hãy nhập mã khác.", "gv-ma");
+    return;
+  }
+  ds.giang_vien[ma] = {
+    ten: ten,
+    ban: Array.prototype.slice.call($("gv-ban").querySelectorAll("input:checked")).map(function (input) { return input.value; })
+  };
+  this.reset();
+  var daLuu = luuBoRieng();
+  hienThiBoRieng();
+  moTaBo("tuy_chinh");
+  if (daLuu) $("trang-thai").textContent = apiExpected
+    ? "Đã thêm giảng viên " + ma + " vào bản nháp. Bấm lưu khi nhập xong."
+    : "Đã thêm giảng viên " + ma + ".";
+  else hienThiLoiForm("loi-form-giang-vien", "Không lưu được thay đổi trên trình duyệt. Giảng viên chỉ còn trong phiên hiện tại.");
+});
+$("form-phong").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var ds = CAC_BO.tuy_chinh, ma = dungMa($("phong-ma").value);
+  var capacity = parseInt($("phong-suc-chua").value, 10);
+  hienThiLoiForm("loi-form-phong", "");
+  if (!maHopLe(ma)) {
+    hienThiLoiForm("loi-form-phong", "Mã phòng chỉ được gồm chữ không dấu, số, gạch ngang hoặc gạch dưới.", "phong-ma");
+    return;
+  }
+  if (!Number.isInteger(capacity) || capacity < 1 || capacity > 1000) {
+    hienThiLoiForm("loi-form-phong", "Sức chứa phải là số nguyên từ 1 đến 1000 chỗ.", "phong-suc-chua");
+    return;
+  }
+  if (coMaTrung(ds, "phong", ma)) {
+    hienThiLoiForm("loi-form-phong", "Mã phòng " + ma + " đã tồn tại. Hãy nhập mã phòng khác.", "phong-ma");
+    return;
+  }
+  ds.phong[ma] = { suc_chua: capacity, loai: $("phong-loai").value || null };
+  this.reset();
+  var daLuu = luuBoRieng();
+  hienThiBoRieng();
+  moTaBo("tuy_chinh");
+  if (daLuu) $("trang-thai").textContent = apiExpected
+    ? "Đã thêm phòng " + ma + " vào bản nháp. Bấm lưu khi nhập xong."
+    : "Đã thêm phòng " + ma + ".";
+  else hienThiLoiForm("loi-form-phong", "Không lưu được thay đổi trên trình duyệt. Phòng chỉ còn trong phiên hiện tại.");
+});
+$("form-lop").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var ds = CAC_BO.tuy_chinh, ma = dungMa($("lop-ma").value);
+  var soBuoi = $("lop-so-buoi").value ? parseInt($("lop-so-buoi").value, 10) : null;
+  var siSo = parseInt($("lop-sv").value, 10);
+  hienThiLoiForm("loi-form-lop", "");
+  if (!maHopLe(ma)) {
+    hienThiLoiForm("loi-form-lop", "Mã lớp chỉ được gồm chữ không dấu, số, gạch ngang hoặc gạch dưới.", "lop-ma");
+    return;
+  }
+  if (!$("lop-mon").value.trim()) {
+    hienThiLoiForm("loi-form-lop", "Vui lòng nhập tên môn học.", "lop-mon");
+    return;
+  }
+  if (!Number.isInteger(siSo) || siSo < 1 || siSo > 1000) {
+    hienThiLoiForm("loi-form-lop", "Sĩ số phải là số nguyên từ 1 đến 1000.", "lop-sv");
+    return;
+  }
+  if (soBuoi !== null && (!Number.isInteger(soBuoi) || soBuoi < 1 || soBuoi > 10)) {
+    hienThiLoiForm("loi-form-lop", "Số buổi cần xếp phải là số nguyên từ 1 đến 10.", "lop-so-buoi");
+    return;
+  }
+  if (!ds.giang_vien[$("lop-gv").value]) {
+    hienThiLoiForm("loi-form-lop", "Vui lòng chọn giảng viên phụ trách lớp.", "lop-gv");
+    return;
+  }
+  if (coMaTrung(ds, "lop", ma)) {
+    hienThiLoiForm("loi-form-lop", "Mã lớp " + ma + " đã tồn tại. Hãy nhập mã lớp khác.", "lop-ma");
+    return;
+  }
+  var lop = {
+    ma: ma,
+    mon: $("lop-mon").value.trim(),
+    sv: siSo,
+    gv: $("lop-gv").value
+  };
+  if (soBuoi) lop.so_buoi = soBuoi;
+  if ($("lop-loai").value) lop.loai = $("lop-loai").value;
+  ds.lop.push(lop);
+  this.reset();
+  var daLuu = luuBoRieng();
+  hienThiBoRieng();
+  moTaBo("tuy_chinh");
+  if (daLuu) $("trang-thai").textContent = apiExpected
+    ? "Đã thêm lớp " + ma + " vào bản nháp. Bấm lưu khi nhập xong."
+    : "Đã thêm lớp " + ma + " vào bài toán xếp lịch.";
+  else hienThiLoiForm("loi-form-lop", "Không lưu được thay đổi trên trình duyệt. Lớp chỉ còn trong phiên hiện tại.");
+});
+$("danh-sach-tuy-chinh").addEventListener("click", xuLyXoaDuLieu);
+$("xuat-json").addEventListener("click", xuatBangDuLieu);
+$("nhap-json-cuc-bo").addEventListener("click", function () { $("tep-du-lieu-json").click(); });
+$("nhap-json-may-chu").addEventListener("click", function () { $("tep-du-lieu-json").click(); });
+$("tep-du-lieu-json").addEventListener("change", function () { nhapDuLieu(this.files[0]); });
+$("luu-ban-nhap").addEventListener("click", luuBanNhapLenMayChu);
+$("xoa-bo-rieng").addEventListener("click", async function () {
+  if (apiExpected) {
+    if (!apiConnected || apiConflictBlocked) {
+      $("trang-thai").textContent = "Kết nối máy chủ và tải dữ liệu mới nhất trước khi đánh dấu xóa.";
+      return;
+    }
+    if (!window.confirm("Đánh dấu xóa dữ liệu dùng chung? Máy chủ chỉ xóa sau khi bạn bấm “Lưu thay đổi lên máy chủ”.")) return;
+    if (apiDraftBaseRevision === null) apiDraftBaseRevision = apiRevision;
+    apiDraftDirty = true;
+    apiPendingDelete = true;
+    apiDraftData = null;
+    luuBanNhapVaoBoNho();
+    hienThiBoRieng();
+    $("trang-thai").textContent = "Đã đánh dấu xóa. Dữ liệu trên máy chủ chưa bị xóa; bấm nút lưu bên dưới để xác nhận.";
+    return;
+  }
+  if (!window.confirm("Xóa toàn bộ dữ liệu riêng đã lưu trên trình duyệt này?")) return;
+  var cacheCleared = true;
+  try {
+    localStorage.removeItem(CUSTOM_STORAGE_KEY);
+  } catch (error) {
+    cacheCleared = false;
+  }
+  delete CAC_BO.tuy_chinh;
+  capNhatOptionRieng();
+  $("bo").value = "bo1";
+  hienThiBoRieng();
+  moTaBo("bo1");
+  $("trang-thai").textContent = cacheCleared
+    ? "Đã xóa bộ dữ liệu riêng."
+    : "Đã xóa dữ liệu dùng chung; không thể xóa bản sao cục bộ của trình duyệt này.";
+});
+$("form-ma-truy-cap").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  apiToken = $("ma-truy-cap").value.trim();
+  try { sessionStorage.setItem("csp-api-access-token", apiToken); }
+  catch (error) { }
+  await khoiTaoMayChu();
+  if (apiConnected) $("ma-truy-cap").value = "";
+});
+$("tai-lai-may-chu").addEventListener("click", async function () {
+  if (apiDraftDirty && !window.confirm("Tải dữ liệu mới nhất từ máy chủ? Bản nháp chưa lưu trên trình duyệt này sẽ bị bỏ.")) return;
+  apiConflictBlocked = false;
+  await taiTrangThaiMayChu(false, true);
+  if (apiConnected && !apiDraftDirty) $("trang-thai").textContent = "Đã tải dữ liệu mới nhất từ máy chủ.";
+});
 $("xem-du-lieu").addEventListener("click", xemDuLieu);
 $("dong-hop").addEventListener("click", function () { $("nen-mo").style.display = "none"; });
 $("nen-mo").addEventListener("click", function (e) { if (e.target === this) this.style.display = "none"; });
 document.addEventListener("keydown", function (e) { if (e.key === "Escape") $("nen-mo").style.display = "none"; });
+taoCheckboxKhungGio();
+capNhatOptionRieng();
+if (loiNapDuLieuRieng) $("trang-thai").textContent = loiNapDuLieuRieng;
+if (CAC_BO.tuy_chinh) $("bo").value = "tuy_chinh";
+if (CAC_BO.tuy_chinh) hienThiBoRieng();
 moTaBo($("bo").value);
+khoiTaoMayChu();
 </script>
 
 </body>

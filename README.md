@@ -91,10 +91,11 @@ pip install ortools
 Trong chương trình: chọn bộ dữ liệu, chương trình chạy cả 4 thuật toán, in
 lưới thời khóa biểu theo khung giờ và kiểm tra lại 6 ràng buộc C1–C6.
 
-### Bản web
+### Bản web chạy cục bộ
 
 Mở file `demo-web-ttnt.html` bằng trình duyệt là chạy, không cần cài đặt hay
-máy chủ. Giao diện một trang giống trong báo cáo: thanh tiêu đề xanh, khu vực
+máy chủ. Ở chế độ này, dữ liệu người dùng nhập được lưu trong `localStorage`
+của trình duyệt đó, không được chia sẻ qua mạng. Giao diện một trang gồm khu vực
 chọn bộ dữ liệu/thuật toán, nút Xếp lịch, So sánh cả 4 thuật toán và Xem dữ
 liệu đầu vào; sau khi xếp lịch có 5 thẻ chỉ số (trạng thái nghiệm, thời gian
 chạy, số nút duyệt/bước lặp, điểm S, số buổi đã xếp), phần kiểm tra lại các
@@ -104,13 +105,59 @@ chạy trực tiếp bằng JavaScript trên trình duyệt; kết quả CP-SAT 
 OR-Tools tính sẵn và được ghi rõ trên trang. Lưu ý Quay lui thuần ở Bộ dữ liệu 2
 chạy tới giới hạn 300.000 nút mất khoảng 16 giây, trang sẽ đứng trong lúc đó.
 
+### Bản web dùng chung qua máy chủ
+
+Máy chủ dùng thư viện chuẩn Python và SQLite, không cần cài gói bên ngoài.
+Chạy tại thư mục dự án:
+
+```powershell
+py -3 server.py
+```
+
+Mở `http://127.0.0.1:8000`. Dữ liệu nhập khi mở trang qua máy chủ được lưu trong
+`data/shared-schedule.sqlite3`; các trình duyệt kết nối cùng địa chỉ sẽ đọc và
+cập nhật cùng một bộ dữ liệu. Các thao tác thêm, sửa, xóa được giữ thành bản nháp
+trên trình duyệt; chỉ khi bấm **Lưu thay đổi lên máy chủ** thì dữ liệu mới được
+gửi và chia sẻ cho mọi người. Trang tự kiểm tra cập nhật mới khoảng mỗi 4 giây.
+Nếu có người khác lưu trong lúc bạn đang sửa, bản nháp được giữ lại và ứng dụng
+yêu cầu tải dữ liệu mới nhất trước khi tiếp tục để tránh ghi đè thay đổi.
+
+Nếu đã có dữ liệu lưu ở chế độ cục bộ, mở lại file HTML cũ, chọn bộ dữ liệu
+riêng rồi bấm **Tải bảng dữ liệu để xem bằng Excel**. Tệp tải về là bảng CSV,
+có thể mở bằng Excel hoặc ứng dụng bảng tính. Sau đó mở trang qua máy chủ và,
+nếu máy chủ chưa có dữ liệu dùng chung, bấm **Nhập bản sao lưu cũ** rồi chọn
+tệp vừa tải. Kiểm tra dữ liệu trong bản nháp rồi bấm **Lưu thay đổi lên máy chủ**
+để chia sẻ. Đây là thao tác tùy chọn chỉ để chuyển dữ liệu cũ; người dùng bắt
+đầu mới có thể nhập dữ liệu trực tiếp trên trang. Tệp JSON đã tải từ phiên bản
+cũ vẫn được chấp nhận khi khôi phục. Dữ liệu cục bộ không tự chuyển sang máy
+chủ vì hai chế độ lưu ở hai nơi khác nhau.
+
+Để chia sẻ trong **mạng nội bộ đáng tin cậy**, đặt mã truy cập rồi bind máy chủ
+ra mạng:
+
+```powershell
+$env:CSP_ACCESS_TOKEN = "thay-bang-chuoi-ngau-nhien-it-nhat-16-ky-tu"
+py -3 server.py --host 0.0.0.0 --port 8000
+```
+
+Người khác mở `http://<IP-máy-chủ>:8000` (xem IP bằng `ipconfig`) và nhập cùng
+mã truy cập. Giữ cửa sổ máy chủ đang chạy để mọi người sử dụng. Mã truy cập
+được lưu trong phiên tab trình duyệt; máy chủ chỉ giữ dữ liệu thời khóa biểu,
+không giữ mã này. Dừng máy chủ trước khi sao lưu tệp SQLite.
+
+Máy chủ mặc định chỉ nhận kết nối từ máy đang chạy nó. Khi bind `0.0.0.0`, mọi
+người có mã truy cập và kết nối được tới máy chủ đều có thể xem/sửa dữ liệu;
+chỉ dùng trên mạng nội bộ đáng tin cậy. Máy chủ demo dùng HTTP, chưa có tài
+khoản riêng, phân quyền hay HTTPS; không mở trực tiếp ra Internet.
+
 ## Cấu trúc thư mục
 
 ```
 .
 ├── demo.py              # chương trình chính bản Python: menu, in lịch, kiểm tra C1–C6
 ├── engine.py            # dữ liệu 3 bộ và cài đặt 4 thuật toán
-├── demo-web-ttnt.html   # bản demo giao diện web, chạy offline
+├── demo-web-ttnt.html   # giao diện web, chạy offline hoặc qua máy chủ
+├── server.py            # API dùng chung và lưu dữ liệu SQLite
 └── README.md
 ```
 
@@ -122,6 +169,8 @@ chạy tới giới hạn 300.000 nút mất khoảng 16 giây, trang sẽ đứ
 - Min-Conflicts dùng tìm kiếm cục bộ nên không đảm bảo nghiệm tối ưu, kết quả
   phụ thuộc vào khởi tạo ngẫu nhiên (chương trình cố định hạt giống 42 để
   kết quả lặp lại được).
+- Máy chủ chia sẻ hiện dùng một mã truy cập chung và HTTP; chưa có tài khoản
+  riêng hoặc mã hóa đường truyền, nên chỉ phù hợp trình diễn trong mạng nội bộ.
 
 ## Thành viên nhóm 7
 
