@@ -379,7 +379,7 @@
     backdrop-filter: blur(4px);
     padding: 4vh 16px;
   }
-  body:has(.nen-mo[style*="block"]) { overflow: hidden; }
+  body:has(.nen-mo[style*="block"], #hop-xoa-gv[open]) { overflow: hidden; }
   .hop-thoai {
     background: white;
     max-width: 940px;
@@ -391,6 +391,23 @@
   }
   .hop-thoai h2 { margin: 0 100px 13px 0; overflow-wrap: anywhere; }
   .hop-thoai h3 { margin: 24px 0 10px; }
+  #hop-xoa-gv { width: min(480px, 100% - 32px); margin: auto; color: var(--ink); overflow-wrap: anywhere; }
+  #hop-xoa-gv::backdrop { background: #211931ac; backdrop-filter: blur(4px); }
+  #hop-xoa-gv h2 { margin: 0 0 12px; padding: 0; }
+  #lop-lien-quan {
+    margin: 12px 0 18px;
+    padding: 10px 14px 10px 32px;
+    max-height: 24vh;
+    overflow-y: auto;
+    background: var(--tint);
+    border-radius: 10px;
+  }
+  #lop-lien-quan li + li { margin-top: 5px; }
+  #hop-xoa-gv select:disabled { opacity: .55; cursor: not-allowed; }
+  .chon-xoa-lop { display: flex; align-items: center; gap: 9px; margin-top: 16px; color: var(--red); cursor: pointer; }
+  .chon-xoa-lop input { width: 17px; height: 17px; margin: 0; accent-color: var(--red); }
+  #hop-xoa-gv [hidden] { display: none; }
+  #hop-xoa-gv .hang-nut { justify-content: flex-end; }
   .dong-dau { float: right; min-height: 34px; padding: 6px 10px; gap: 5px; font-size: 13px; }
   .luu-y { padding: 18px 0 0; }
   .luu-y h3 { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: 15px; margin-bottom: 8px; }
@@ -828,6 +845,26 @@
 </main>
 
 <footer class="chan-trang">Chương trình minh họa bài tập lớn môn Trí tuệ nhân tạo (IT6094) - Nhóm 7 - Đề tài: Lập lịch thời khóa biểu bằng bài toán thỏa mãn ràng buộc (CSP). Thuật toán quay lui có giới hạn an toàn 300.000 nút duyệt.</footer>
+
+<dialog id="hop-xoa-gv" class="hop-thoai" aria-labelledby="tieu-de-xoa-gv" aria-describedby="mo-ta-xoa-gv">
+  <h2 id="tieu-de-xoa-gv">Xóa giảng viên?</h2>
+  <p id="mo-ta-xoa-gv"></p>
+  <div id="xu-ly-lop">
+    <ul id="lop-lien-quan"></ul>
+    <div class="field" id="chuyen-lop">
+      <label for="gv-thay-the">Chuyển các lớp trên cho</label>
+      <select id="gv-thay-the"></select>
+    </div>
+    <p id="thieu-gv" class="ghi-chu">Để giữ các lớp này, hãy hủy và thêm giảng viên khác trước.</p>
+    <label class="chon-xoa-lop"><input type="checkbox" id="xoa-kem-lop">Xóa luôn các lớp trên</label>
+  </div>
+  <p id="ghi-chu-xoa-gv" class="thong-tin-nho">Thay đổi chỉ áp dụng cho bản nháp đến khi bạn bấm “Lưu thay đổi lên máy chủ”.</p>
+  <p id="loi-xoa-gv" class="loi-bieu-mau" role="alert" hidden></p>
+  <div class="hang-nut">
+    <button type="button" id="huy-xoa-gv" autofocus>Hủy</button>
+    <button type="button" id="xac-nhan-xoa-gv" class="nut-xoa">Xóa giảng viên</button>
+  </div>
+</dialog>
 
 <div id="nen-mo" class="nen-mo">
   <div class="hop-thoai" role="dialog" aria-modal="true" aria-labelledby="tieu-de-du-lieu">
@@ -2011,29 +2048,84 @@ function taoCheckboxKhungGio() {
     return '<label class="slot-check"><input type="checkbox" value="' + slot + '">' + escHtml(nhanSlot(slot)) + "</label>";
   }).join("");
 }
+function hoiXoaGiangVien(ds, ma) {
+  var hop = $("hop-xoa-gv");
+  var cacLop = ds.lop.filter(function (lop) { return lop.gv === ma; });
+  var soLop = cacLop.length;
+  var thayThe = $("gv-thay-the");
+  var xoaKem = $("xoa-kem-lop");
+  var xacNhan = $("xac-nhan-xoa-gv");
+  var loi = $("loi-xoa-gv");
+  $("mo-ta-xoa-gv").textContent = ds.giang_vien[ma].ten + " (" + ma + ")" +
+    (soLop ? " đang phụ trách " + soLop + " lớp học phần." : " chưa phụ trách lớp nào.");
+  $("xu-ly-lop").hidden = !soLop;
+  $("lop-lien-quan").innerHTML = cacLop.map(function (lop) {
+    return "<li>" + escHtml(lop.ma + " · " + lop.mon) + "</li>";
+  }).join("");
+  thayThe.replaceChildren(new Option("Chọn giảng viên thay thế", ""));
+  Object.keys(ds.giang_vien).forEach(function (id) {
+    if (id !== ma) thayThe.add(new Option(id + " · " + ds.giang_vien[id].ten, id));
+  });
+  $("chuyen-lop").hidden = thayThe.options.length === 1;
+  $("thieu-gv").hidden = thayThe.options.length > 1;
+  $("ghi-chu-xoa-gv").hidden = !apiExpected;
+  loi.hidden = true;
+  xoaKem.checked = false;
+
+  function capNhatXacNhan() {
+    thayThe.disabled = xoaKem.checked;
+    xacNhan.disabled = !!soLop && !xoaKem.checked && !thayThe.value;
+    xacNhan.textContent = xoaKem.checked ? "Xóa " + ma + " và " + soLop + " lớp"
+      : thayThe.value ? "Chuyển lớp và xóa " + ma : "Xóa giảng viên";
+  }
+  thayThe.onchange = xoaKem.onchange = capNhatXacNhan;
+  capNhatXacNhan();
+  $("huy-xoa-gv").onclick = function () { hop.close(); };
+  xacNhan.onclick = function () {
+    // Máy chủ có thể đồng bộ bộ dữ liệu mới trong lúc hộp thoại đang mở.
+    if (ds !== CAC_BO.tuy_chinh || !boRiengDangChon() || (apiExpected && (!apiConnected || apiConflictBlocked))) {
+      loi.textContent = "Chưa xóa. Hãy kiểm tra kết nối và dữ liệu mới nhất rồi thử lại.";
+      loi.hidden = false;
+      return;
+    }
+    var moTa = ma;
+    if (soLop && xoaKem.checked) {
+      ds.lop = ds.lop.filter(function (lop) { return lop.gv !== ma; });
+      moTa += " và " + soLop + " lớp học phần";
+    } else if (soLop) {
+      if (!thayThe.value || thayThe.value === ma || !ds.giang_vien[thayThe.value]) return;
+      cacLop.forEach(function (lop) { lop.gv = thayThe.value; });
+      moTa += " và chuyển " + soLop + " lớp sang " + thayThe.value;
+    }
+    delete ds.giang_vien[ma];
+    hop.close();
+    luuSauKhiXoa(moTa);
+  };
+  hop.showModal();
+}
 function xuLyXoaDuLieu(e) {
   var button = e.target.closest("button[data-loai]");
   if (!button) return;
   var ds = CAC_BO.tuy_chinh;
   var kind = button.getAttribute("data-loai");
   var ma = button.getAttribute("data-ma");
-  if (kind === "gv" && ds.lop.some(function (lop) { return lop.gv === ma; })) {
-    $("trang-thai").textContent = "Không thể xóa giảng viên đang được một lớp học phần sử dụng.";
-    return;
-  }
+  if (kind === "gv") return hoiXoaGiangVien(ds, ma);
   if (kind === "phong" && Object.keys(ds.phong).length <= 1) {
     $("trang-thai").textContent = "Bộ dữ liệu cần có ít nhất một phòng học.";
     return;
   }
   if (!window.confirm("Xóa " + ma + " khỏi dữ liệu riêng?")) return;
   if (kind === "lop") ds.lop = ds.lop.filter(function (lop) { return lop.ma !== ma; });
-  else delete ds[kind === "gv" ? "giang_vien" : "phong"][ma];
+  else delete ds.phong[ma];
+  luuSauKhiXoa(ma);
+}
+function luuSauKhiXoa(moTa) {
   var daLuu = luuBoRieng();
   hienThiBoRieng();
   moTaBo("tuy_chinh");
   if (daLuu) $("trang-thai").textContent = apiExpected
-    ? "Đã xóa " + ma + " khỏi bản nháp. Bấm lưu để chia sẻ thay đổi."
-    : "Đã xóa " + ma + " khỏi dữ liệu riêng.";
+    ? "Đã xóa " + moTa + " trong bản nháp. Bấm lưu để chia sẻ thay đổi."
+    : "Đã xóa " + moTa + " trong dữ liệu riêng.";
 }
 function csvEscape(value) {
   return '"' + String(value == null ? "" : value).replace(/"/g, '""') + '"';
