@@ -215,10 +215,11 @@ class Solver:
                     da_loai.append((u, vi_tri, uval))
                 else:
                     giu_lai.append(uval)
+            # Cập nhật cả miền rỗng trước khi hoàn tác để không chèn trùng giá trị.
+            self.domains[u] = giu_lai
             if not giu_lai:
                 self.khoi_phuc(da_loai)
                 return None
-            self.domains[u] = giu_lai
         return da_loai
 
     def khoi_phuc(self, da_loai):

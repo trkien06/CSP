@@ -100,10 +100,17 @@ chọn bộ dữ liệu/thuật toán, nút Xếp lịch, So sánh cả 4 thuậ
 liệu đầu vào; sau khi xếp lịch có 5 thẻ chỉ số (trạng thái nghiệm, thời gian
 chạy, số nút duyệt/bước lặp, điểm S, số buổi đã xếp), phần kiểm tra lại các
 ràng buộc C1–C6, lưới thời khóa biểu có lọc nhanh theo lớp hoặc giảng viên,
-và bảng so sánh 4 thuật toán. Ba thuật toán Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts
-chạy trực tiếp bằng JavaScript trên trình duyệt; kết quả CP-SAT là nghiệm
-OR-Tools tính sẵn và được ghi rõ trên trang. Lưu ý Quay lui thuần ở Bộ dữ liệu 2
-chạy tới giới hạn 300.000 nút mất khoảng 16 giây, trang sẽ đứng trong lúc đó.
+và bảng so sánh 4 thuật toán.
+
+Quay lui thuần, Quay lui + MRV + Kiểm tra trước và Min-Conflicts chạy nền bằng
+Web Worker trong cùng tệp HTML. CP-SAT chỉ có kết quả OR-Tools tính sẵn cho ba
+bộ mẫu. Khi so sánh, từng dòng hiện kết quả ngay khi có.
+
+Bấm **Dừng** để hủy lượt chạy. Mỗi thuật toán tự dừng sau 15 giây. Nếu
+Quay lui thuần chạm giới hạn 300.000 nút trên Bộ dữ liệu 2, bấm **Thử với
+MRV + Kiểm tra trước**. Chạm giới hạn chưa đủ để kết luận bài toán vô nghiệm.
+Khi dừng hoặc gặp lỗi, trang giữ lịch hợp lệ gần nhất và bộ lọc của bạn.
+Đổi bộ dữ liệu hoặc sửa dữ liệu sẽ hủy lượt chạy và ẩn kết quả cũ.
 
 ### Bản web dùng chung qua máy chủ
 
